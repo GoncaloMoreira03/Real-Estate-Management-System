@@ -1,0 +1,151 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "User" as USER
+participant ":OrderUI" as UI
+participant ":OrderController" as CTRL
+participant ":ApplicationSession" as _APP
+participant "appSession\n:ApplicationSession" as APP
+participant ":Repositories" as REP
+participant "repositories\n:Repositories" as RepRep
+participant "AdvertisementRepository\n:AdvertisementRepository" as AdvertisementRepository
+participant "OrderRepository" as OrderRepository
+participant "AdvertisementMapper" as AMP
+participant "AdvertisementDTOList\n:List<AdvertisementDTO>" as ADTOL
+participant "OrderMapper" as OMP
+
+
+activate USER
+
+        USER -> UI : Ask to place an order
+
+        activate UI
+
+            UI -> CTRL** : create
+            activate CTRL
+            CTRL -> _APP: getInstance()
+            activate _APP
+                _APP --> CTRL: appSession
+            deactivate _APP
+
+
+            CTRL -> APP: getCurrentSession()
+            activate APP
+                APP --> CTRL: currentSession
+            deactivate APP
+
+
+
+
+
+       CTRL -> REP : getInstance()
+       activate REP
+
+       REP --> CTRL: repositories
+       deactivate REP
+
+       CTRL -> RepRep : getAdvertisementRepository()
+       activate RepRep
+
+       RepRep --> CTRL: AdvertisementRepository
+       deactivate RepRep
+
+       CTRL -> AdvertisementRepository : getAdvertisement()
+       activate AdvertisementRepository
+
+       AdvertisementRepository --> CTRL : Advertisement
+       deactivate AdvertisementRepository
+
+       CTRL -> AMP: getAdvertisementsDTOs()
+                   activate AMP
+                       AMP -> ADTOL**: creates()
+
+                       loop for each advertisement in advertisementList
+                           AMP -> AMP: advertisementDTO =\n ToDTO(announcement)
+                           activate AMP
+                               AMP -> AdvertisementDTO**: create(advertisement)
+                               activate ADTOL
+                               AMP -> ADTOL: add(advertisementDTO)
+                               deactivate ADTOL
+                           deactivate AMP
+                       end
+
+                       AMP --> CTRL: advertisementsDTOList
+                   deactivate AMP
+
+       CTRL --> UI : advertisementsDTOList
+       UI --> USER : Displays available properties list and asks to choose desired property
+       deactivate UI
+
+       USER -> UI : Inserts the number assigned to the property
+       activate UI
+
+       UI -> UI : saves inputted date
+       UI --> USER : Asks user to introduce the order amount
+       deactivate UI
+
+       USER -> UI : Inserts order amount
+       activate UI
+
+       UI -> UI : saves inputted date
+       UI --> USER : Asks user to confirm the submission (Yes/No)
+       deactivate UI
+
+       USER -> UI : Answers confirmation
+       activate UI
+
+       UI -> CTRL : registerOrder(orderDTO)
+
+       CTRL -> REP: getInstance()
+       activate REP
+
+       REP --> CTRL : repositories
+       deactivate REP
+
+       CTRL -> RepRep : getOrderRepository()
+       activate RepRep
+
+       RepRep --> CTRL : OrderRepository
+       deactivate RepRep
+
+       CTRL -> OrderRepository : getOrders()
+       activate OrderRepository
+
+       OrderRepository --> CTRL : Orders
+       deactivate OrderRepository
+
+       CTRL -> OMP : registerOrder(orderDTO)
+       activate OMP
+
+       OMP -> OMP : order = toEntity(orderDTO)
+
+       OMP -> CTRL : order
+       deactivate OMP
+
+        CTRL -> OrderRepository : addOrder(order)
+        activate OrderRepository
+
+        OrderRepository -> CTRL : True/False
+        deactivate OrderRepository
+
+        CTRL --> UI : True/False
+        alt order gets added
+            UI --> USER: Display operation success
+
+        else order gets rejected
+            UI --> USER: Display operation failure
+        end
+
+
+
+
+
+
+deactivate USER
+
+@enduml

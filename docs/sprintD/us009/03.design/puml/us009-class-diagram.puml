@@ -1,0 +1,133 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+class AdvertisementRepository {
+    - advertisements: ArrayList<Advertisement>
+    + getAdvertisements()
+    + getAdvertisementsSortedByTheMostRecentToTheOldest()
+}
+
+class ScheduleVisitRepository {
+    - visits: ArrayList<VisitRequest>
+    + getVisitsList()
+    + validateVisitRequest(visit)
+    + addVisit(visit)
+    + createVisit(date, startTime, endTime)
+    + getVisitsScheduleByDate(date)
+}
+
+class ClientRepository {
+    - clients: ArrayList<Client>
+    + getClientsList()
+    + getClientByEmail(emailAddress)
+}
+
+class Repositories {
+    - Repositories()
+    + getInstance() : Repositories
+    + getAdvertisementRepository()
+    + getScheduleVisitRepository()
+    + getClientRepository()
+    + getEmployeeRepository()
+}
+
+class ScheduleVisitController {
+    + ScheduleVisitController()
+    + getAdvertisementRepository()
+    + getScheduleVisitRepository()
+    + getAdvertisementsList()
+    + getClientsList()
+    + getVisitRequestList()
+    + getCurrentUserEmail()
+    + getCurrentClientName()
+    + getCurrentClientPhoneNumber()
+    + createVisit(date, startTime, endTime)
+    + isOverlappingSchedules(date, start, end)
+    + getAdvertisementsSortedByTheMostRecentToTheOldest()
+}
+
+class ApplicationSession {
+    + getCurrentSession()
+}
+
+
+class UserSession {
+    + getUserEmail()
+}
+
+class ScheduleVisitUI {
+}
+
+class VisitRequest {
+    - date: LocalDate
+    - startTime: LocalTime
+    - endTime: LocalTime
+    + VisitRequest(date, startTime, endTime)
+    + getDate()
+    + getStartTime()
+    + getEndTime()
+    + isOverlapping(startTime, endTime)
+}
+
+class AdvertisementMapper {
+    + AdvertisementDTO toDTO(Advertisement advertisement)
+}
+
+class AdvertisementDTO {
+    - emailAddress : Client
+    - property : Property
+    - propertyType : String
+    - requestType : String
+    - date : String
+    - commission : Commission
+    + AdvertisementDTO(emailAddress, property, propertyType, requestType, date, commission)
+}
+
+class Advertisement {
+    - emailAddress : Client
+    - property : Property
+    - propertyType : String
+    - requestType : String
+    - date : String
+    - commission : Commission
+    + Advertisement(emailAddress, property, propertyType, requestType, date, commission)
+}
+
+ScheduleVisitUI .> ScheduleVisitController
+ScheduleVisitUI .> AdvertisementDTO
+
+ScheduleVisitController .> Repositories : repositories
+ScheduleVisitController ..> AdvertisementRepository : advertisementRepository
+ScheduleVisitController ..> ScheduleVisitRepository : scheduleVisitRepository
+ScheduleVisitController ..> ClientRepository : clientRepository
+ScheduleVisitController ..> ApplicationSession
+ScheduleVisitController ..> UserSession
+ScheduleVisitController ..> AdvertisementRepository
+ScheduleVisitController ..> Advertisement
+
+AdvertisementRepository "1" -> "*" Advertisement : contains
+
+Repositories -> Repositories : instance
+Repositories -> "1" ScheduleVisitRepository
+Repositories --> "1" AdvertisementRepository
+Repositories --> "1" ClientRepository
+
+ScheduleVisitRepository --> "*" VisitRequest
+
+ApplicationSession --> UserSession : userSession
+ApplicationSession --> ApplicationSession : instance
+
+ScheduleVisitController ..> AdvertisementMapper
+ScheduleVisitController ..> AdvertisementDTO
+
+AdvertisementMapper ..> AdvertisementDTO
+AdvertisementMapper ..> Advertisement
+@enduml

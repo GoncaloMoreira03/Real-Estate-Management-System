@@ -1,0 +1,190 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "System Administrator" as Admin
+participant ":LegacySystemUI" as UI
+participant ":LegacySystemController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "propertyRepository\n:PropertyRepository" as PropertyRepository
+participant "property\n:Property" as Property
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as Client
+participant "addressRepository\n:AddressRepository" as AddressRepository
+participant "address\n:Address" as Address
+participant "storeRepository\n:StoreRepository" as StoreRepository
+participant "store\n:Store" as Store
+participant "employeeRepository\n:EmployeeRepository" as EmployeeRepository
+participant "employee\n:Employee" as Employee
+participant "orderRepository\n:OrderRepository" as OrderRepository
+participant "advertisement\n:Advertisement" as Advertisement
+participant "purchaseOrder\n:PurchaseOrder" as PurchaseOrder
+
+
+activate Admin
+
+    Admin -> UI : Ask to import information from a legacy system
+    activate UI
+
+    UI --> CTRL** : create()
+
+    UI --> Admin : Request data (i.e. CSV file name)
+    deactivate UI
+
+    Admin -> UI : Type requested data
+    activate UI
+
+    loop for each line in file
+        UI -> CTRL : getPropertyEmpty()
+        activate CTRL
+
+CTRL -> CTRL : getPropertyEmpty()
+        activate CTRL
+
+        ref over CTRL
+            Create property empty
+        end
+
+        CTRL --> CTRL : propertyEmpty
+                deactivate CTRL
+
+        alt Property is House
+
+        CTRL -> CTRL : getHouse()
+                activate CTRL
+            ref over CTRL
+                Create house (US002)
+            end
+            CTRL --> CTRL : house
+            deactivate CTRL
+
+        else Property is House/Apartment
+        CTRL -> CTRL : getResidence()
+                        activate CTRL
+             ref over CTRL
+                Create residence (US002)
+             end
+             CTRL --> CTRL : residence
+             deactivate CTRL
+
+        else Property is Land
+        CTRL -> CTRL : getLand()
+                                activate CTRL
+             ref over CTRL
+                Create property (US002)
+             end
+             CTRL --> CTRL : land
+                          deactivate CTRL
+        end
+
+        CTRL --> UI : property
+        deactivate CTRL
+
+        UI -> CTRL : getPropertyAddress()
+        activate CTRL
+
+ CTRL -> CTRL : createAddress()
+        activate CTRL
+
+        ref over CTRL
+            Create address
+        end
+
+CTRL --> CTRL : address
+                deactivate CTRL
+
+        CTRL --> UI : address
+        deactivate CTRL
+
+            deactivate CTRL
+
+        UI -> CTRL : createDealFromCSV(clientPassportNum, clientTIN, clientName, clientPhone, clientEmail, propertyType, property, requestedPrice,\n businessType, commission, saleRentPrice, dateAnnounceRequest, dateOfSale, storeID, storeName, storeLocation, storePhoneNumber,\n storeEmailAddress, passportCardNumber, taxNumber, name, phoneNumber, emailAddress)
+        activate CTRL
+
+CTRL -> CTRL : createClient()
+        activate CTRL
+
+        ref over CTRL
+            Create client
+        end
+
+CTRL --> CTRL : client
+        deactivate CTRL
+
+        CTRL -> CTRL : createAddress()
+        activate CTRL
+
+        ref over CTRL
+            Create address
+        end
+
+ CTRL --> CTRL : address
+        deactivate CTRL
+
+        CTRL -> CTRL : createStore()
+        activate CTRL
+
+        ref over CTRL
+            Create store
+        end
+
+CTRL --> CTRL : store
+        deactivate CTRL
+
+
+CTRL -> CTRL : createEmployee()
+        activate CTRL
+
+        ref over CTRL
+            Create employee
+        end
+
+CTRL --> CTRL : employee
+        deactivate CTRL
+
+CTRL -> CTRL : createAdvertisement()
+        activate CTRL
+
+        ref over CTRL
+            Create advertisement
+        end
+
+CTRL --> CTRL : advertisement
+                 deactivate CTRL
+
+CTRL -> CTRL : createPurchaseOrder()
+          activate CTRL
+
+        ref over CTRL
+            Create purchase order
+        end
+
+        CTRL --> CTRL : purchaseOrder
+                  deactivate CTRL
+
+        CTRL -> CTRL : getDeal()
+          activate CTRL
+
+         ref over CTRL
+            Get deal
+         end
+
+         CTRL --> CTRL : deal(purchaseOrder)
+                  deactivate CTRL
+
+         CTRL --> UI : deal(purchaseOrder)
+         deactivate CTRL
+
+    end
+
+    UI --> Admin : Show data and display operation success
+    deactivate UI
+
+deactivate Admin
+
+@enduml

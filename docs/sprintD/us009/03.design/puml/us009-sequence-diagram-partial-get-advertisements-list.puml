@@ -1,0 +1,93 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRepository\n:AdvertisementRepository" as AdvertisementRepository
+participant ":AdvertisementMapper" as Mapper
+participant "AdvertisementsList: List<Advertisements>" as AdvertisementsList
+participant "AdvertisementsListDto: List<AdvertisementsDto>" as AdvertisementsListDTO
+participant "advertisementDto" as AdvertisementDto
+
+autonumber 3
+
+ -> CTRL : getAdvertisementsList()
+autonumber 3.1
+activate CTRL
+    group Get Advertisements List
+
+           CTRL -> AdvertisementRepository : getAdvertisementsList()
+                              activate AdvertisementRepository
+
+                              CTRL -> RepositorySingleton : getInstance()
+                                                          activate RepositorySingleton
+
+                                                          RepositorySingleton --> CTRL: repositories
+                                                          deactivate RepositorySingleton
+
+                                                          CTRL -> PLAT : getAdvertisementRepository()
+                                                          activate PLAT
+
+                                                          PLAT --> CTRL: AdvertisementRepository
+                                                          deactivate PLAT
+
+                                                          CTRL -> AdvertisementRepository : getAdvertisementsList()
+                                                          activate AdvertisementRepository
+
+                                                          AdvertisementRepository --> AdvertisementsList** : create()
+
+                                                          AdvertisementRepository -> AdvertisementRepository : getAdvertisementsListDTO()
+                                                          activate AdvertisementRepository
+
+                                                          AdvertisementRepository --> Mapper** : create()
+                                                          activate Mapper
+
+                                                          AdvertisementRepository -> Mapper : toDTO(advertisementList)
+
+                                                          Mapper --> AdvertisementsListDTO** : create()
+
+                                                      loop For each object in Advertisement List
+                                                          Mapper -> AdvertisementsList : advertisement = get(i)
+                                                          activate AdvertisementsList
+                                                          deactivate AdvertisementsList
+
+                                                          Mapper -> Mapper : advertisementDto = toDTO(advertisement)
+                                                          activate Mapper
+
+                                                          Mapper --> AdvertisementDto**: create()
+                                                          activate AdvertisementDto
+
+                                                          AdvertisementDto --> Mapper : advertisementDto
+                                                          deactivate AdvertisementDto
+
+                                                          Mapper -> AdvertisementsListDTO: add(advertisementDto)
+                                                          activate AdvertisementsListDTO
+
+                                                          Mapper --> Mapper : advertisementListDto
+                                                          deactivate Mapper
+
+                                                          deactivate AdvertisementsListDTO
+                                                      end
+
+                                                          Mapper --> AdvertisementRepository : advertisementListDto
+                                                          deactivate Mapper
+
+                                                          AdvertisementRepository --> AdvertisementRepository : advertisementListDto
+                                                          deactivate AdvertisementRepository
+
+                                                          AdvertisementRepository --> CTRL : advertisementListDto
+                                                          deactivate AdvertisementRepository
+    end
+    autonumber 4
+    <-- CTRL  : advertisementsListDTO
+deactivate CTRL
+
+
+@enduml

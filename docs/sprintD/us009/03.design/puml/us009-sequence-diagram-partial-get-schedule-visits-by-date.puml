@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "scheduleVisitRepository\n:ScheduleVisitRepository" as ScheduleVisitRepository
+
+autonumber 3
+
+ -> CTRL : isOverlappingSchedules(date, startTime, endTime)
+autonumber 3.1
+activate CTRL
+    group Get Schedule Visits By Date
+
+          CTRL -> RepositorySingleton : getInstance()
+                      activate RepositorySingleton
+
+                      RepositorySingleton --> CTRL: repositories
+                      deactivate RepositorySingleton
+
+                      CTRL -> PLAT : getScheduleVisitRepository()
+                      activate PLAT
+
+                      PLAT --> CTRL: ScheduleVisitRepository
+                      deactivate PLAT
+
+                      CTRL -> ScheduleVisitRepository : getScheduleVisitsByDate(date)
+                      activate ScheduleVisitRepository
+
+                      ScheduleVisitRepository --> CTRL : scheduleVisitsByDate
+                      deactivate ScheduleVisitRepository
+    end
+    autonumber 4
+    <-- CTRL  : scheduleVisitsByDate
+deactivate CTRL
+
+@enduml

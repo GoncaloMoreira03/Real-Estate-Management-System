@@ -1,0 +1,85 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":ListDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories \n:Repositories" as PLAT
+participant "DealsMapper" as Mapper
+participant "storeRepository\n:StoreRepository" as StoreRepository
+participant "storesList\n: List<Store>" as StoresList
+participant "storeIDSList\n: String[]" as StoreIds
+
+autonumber 9
+-> CTRL : generateSubsets(numberOfStores)
+autonumber 9.1
+activate CTRL
+
+group Get Orders Sold
+                            CTRL -> RepositorySingleton : getInstance()
+                                                        activate RepositorySingleton
+
+                                                        RepositorySingleton --> CTRL: repositories
+                                                        deactivate RepositorySingleton
+
+                                                        CTRL -> PLAT : getStoreRepository()
+                                                        activate PLAT
+
+                                                        PLAT --> CTRL: storeRepository
+                                                        deactivate PLAT
+
+                                                        CTRL -> StoreRepository: getListOfStoreIds(numberOfStores)
+                                                        activate StoreRepository
+
+                                                StoreRepository --> StoresList** : create()
+                                                StoreRepository --> StoreIds** : create()
+
+                                            loop For each object reaching the number of stores
+                                                StoreRepository -> StoresList : store = get(i)
+                                                activate StoresList
+                                                deactivate StoresList
+
+                                                StoreRepository -> StoreIds: getID(store)
+                                                activate StoreIds
+                                                deactivate StoreIds
+                                            end
+                                                        StoreRepository --> CTRL : listOfStoreIds
+                                                        deactivate StoreRepository
+
+                                                        CTRL -> StoreRepository: getListOfPropertiesPerStore(numberOfStores, dealsList)
+                                                        activate StoreRepository
+
+                                        StoreRepository -> StoreRepository: getPropertiesPerStore(id, dealsList)
+                                        activate StoreRepository
+
+                                        StoreRepository --> StoreRepository: propertiesPerStore
+                                        deactivate StoreRepository
+
+                                                        StoreRepository --> CTRL : listOfPropertiesPerStore
+                                                        deactivate StoreRepository
+
+                                                        CTRL -> StoreRepository: getNums(numberOfStores, dealsList)
+                                                        activate StoreRepository
+
+                                                        StoreRepository --> CTRL : nums
+                                                        deactivate StoreRepository
+
+                                                        CTRL -> StoreRepository: subsetToString(nums)
+                                                        activate StoreRepository
+
+                                                        StoreRepository --> CTRL : string
+                                                        deactivate StoreRepository
+
+                                                        CTRL -> StoreRepository: divideIntoSubsets(nums)
+                                                        activate StoreRepository
+
+                                                        StoreRepository --> CTRL : returns
+                                                        deactivate StoreRepository
+
+end
+autonumber 10
+    <-- CTRL: outputString
+deactivate CTRL
+
+@enduml

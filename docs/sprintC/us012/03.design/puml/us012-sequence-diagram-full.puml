@@ -1,0 +1,107 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "System Administrator" as Admin
+participant ":LegacySystemUI" as UI
+participant ":LegacySystemController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRepository\n:AdvertisementRepository" as AdvertisementRepository
+participant ":AdvertisementMapper" as Mapper
+participant "AdvertisementsList: List<Advertisements>" as AdvertisementsList
+participant "AdvertisementsListDto: List<AdvertisementsDto>" as AdvertisementsListDTO
+participant "advertisementDto" as AdvertisementDto
+participant "legacySystemRepository:\nLegacySystemRepository" as LegacySystemRepository
+
+activate Admin
+
+    Admin -> UI : Ask to import information from a legacy system
+    activate UI
+
+    UI -> CTRL** : create
+
+                UI -> CTRL : getAdvertisementsList()
+                activate CTRL
+
+                    CTRL -> AdvertisementRepository : getAdvertisementsList()
+                    activate AdvertisementRepository
+
+                    AdvertisementRepository --> AdvertisementsList** : create()
+
+                    AdvertisementRepository --> CTRL : advertisementsList
+                    deactivate AdvertisementRepository
+
+                    CTRL ->  Mapper : toDTO(advertisementList)
+                    activate Mapper
+
+                    Mapper --> AdvertisementsListDTO** : create()
+
+                loop For each object in Advertisement List
+                    Mapper -> AdvertisementsList : advertisement = get(i)
+                    activate AdvertisementsList
+                    deactivate AdvertisementsList
+
+                    Mapper -> Mapper : advertisementDto = toDTO(advertisement)
+                    activate Mapper
+
+                    Mapper --> AdvertisementDto**: create(advertisementDto)
+                    deactivate Mapper
+
+                    Mapper -> AdvertisementsListDTO: add(advertisementDto)
+                    activate AdvertisementsListDTO
+                    deactivate AdvertisementsListDTO
+                end
+
+                    Mapper --> CTRL : advertisementListDto
+                    deactivate Mapper
+
+                    CTRL --> UI : advertisementListDto
+                    deactivate CTRL
+
+    UI --> Admin : Show files to import and ask to select one
+    deactivate UI
+
+    Admin -> UI : Select file
+    activate UI
+
+    UI --> Admin : Show data and ask for confirmation
+    deactivate UI
+
+    Admin -> UI : Submit
+    activate UI
+
+        UI -> CTRL : importedInformation(fileName)
+        activate CTRL
+
+        CTRL -> RepositorySingleton : getInstance()
+        activate RepositorySingleton
+
+        RepositorySingleton --> CTRL : repositories
+        deactivate RepositorySingleton
+
+        CTRL -> PLAT : getSystemLegacyRepository()
+        activate PLAT
+
+        PLAT --> CTRL : systemLegacyRepository()
+        deactivate PLAT
+
+        CTRL -> LegacySystemRepository : getImportedInformation(fileName)
+        activate LegacySystemRepository
+
+        LegacySystemRepository --> CTRL : importedInformation
+        deactivate LegacySystemRepository
+
+        CTRL --> UI : importedInformation
+        deactivate CTRL
+
+    UI --> Admin : Display operation success
+    deactivate UI
+
+deactivate Admin
+
+@enduml

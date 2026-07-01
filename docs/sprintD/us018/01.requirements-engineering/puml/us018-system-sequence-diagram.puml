@@ -1,0 +1,42 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US018
+
+autonumber
+
+actor "Store Manager" as Manager
+participant ":System" as System
+
+activate Manager
+
+        Manager -> System : Ask to analyse the deals (only sale of houses and apartments) made
+        activate System
+
+        System --> Manager : Show regression algorithms options (i.e. linear or multilinear regressions algorithms) \nand ask to select one
+        deactivate System
+
+        Manager -> System : Select option
+        activate System
+
+        System --> Manager : Show confidence level options (i.e. 90, 95 or 99) and ask to select one
+        deactivate System
+
+        Manager -> System : Select option
+        activate System
+
+        alt Regression algorithm is linear
+
+        System --> Manager : Show independent variable options (i.e. property area (square feet), distance \nfrom the center (miles), the number of bedrooms, the number of bathrooms \nor number of parking spaces) and ask to select one
+        deactivate System
+
+        Manager -> System : Select option
+        activate System
+        end
+
+        System --> Manager : Display statistics (i.e. forecast values, R(SLR), R2 and R2 adjusted, confidence \nintervals and hypothesis tests for regression coefficients and significance model with Anova)
+        deactivate System
+
+@enduml

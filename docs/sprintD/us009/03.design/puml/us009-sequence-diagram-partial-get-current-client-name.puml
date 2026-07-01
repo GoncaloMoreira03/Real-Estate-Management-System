@@ -1,0 +1,46 @@
+@startuml
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as C
+
+autonumber 3
+
+ -> CTRL : getCurrentClientName()
+autonumber 3.1
+activate CTRL
+    group Get Current Client Name
+
+          CTRL -> PLAT : getClientRepository()
+              activate PLAT
+
+              PLAT --> CTRL : ClientRepository
+              deactivate PLAT
+
+              CTRL -> ClientRepository : getClientByEmail(emailAddress)
+              activate ClientRepository
+
+              ClientRepository -> C** : getClientByEmail(emailAddress)
+                  activate C
+
+                  C --> ClientRepository : client
+                  deactivate C
+
+                  ClientRepository --> CTRL : client
+                  deactivate ClientRepository
+    end
+    autonumber 4
+    <-- CTRL  : clientName
+deactivate CTRL
+
+@enduml

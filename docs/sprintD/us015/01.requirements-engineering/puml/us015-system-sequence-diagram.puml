@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US015
+
+autonumber
+
+actor Agent
+participant ":System" as System
+
+activate Agent
+
+        Agent -> System : Want to list all booking requests for properties managed by me
+        activate System
+
+        System --> Agent : Request date (i.e. begin and end dates)
+        deactivate System
+
+        Agent-> System : Type requested data
+        activate System
+
+        System --> Agent : Show list of booking requests and ask to select one
+        deactivate System
+
+        Agent -> System : Select visit request
+        activate System
+
+        System --> Agent : Show sorted list and display operation success
+        deactivate System
+
+@enduml

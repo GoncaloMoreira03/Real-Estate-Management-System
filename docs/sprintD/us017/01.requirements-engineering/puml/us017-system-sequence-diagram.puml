@@ -1,0 +1,34 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US017
+
+autonumber
+
+actor "Network Manager" as NetworkManager
+participant ":System" as System
+
+activate NetworkManager
+
+        NetworkManager -> System : Ask to list all deals made
+        activate System
+
+        System --> NetworkManager : Show sorting options (i.e. ascending or descending) by property area\n and ask to select one
+        deactivate System
+
+        NetworkManager -> System : Select option
+        activate System
+
+        System --> NetworkManager : Show sorting algorithms list (i.e. gnome sort and bubble sort) \nand ask to select one
+        deactivate System
+
+        NetworkManager -> System : Select option
+        activate System
+
+        System --> NetworkManager : Display sorted deals list and time of execution of the algorithm
+        deactivate System
+
+deactivate NetworkManager
+@enduml

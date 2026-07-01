@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\docs",
+    "\\docs\\sprintC",
+    "\\docs\\sprintC\\us001",
+    "\\docs\\sprintC\\us001\\01.requirements-engineering",
+    "\\docs\\sprintC\\us001\\01.requirements-engineering\\puml",
+    "\\docs\\sprintC\\us001\\03.design",
+    "\\docs\\sprintC\\us003",
+    "\\docs\\sprintC\\us003\\01.requirements-engineering",
+    "\\docs\\sprintC\\us003\\01.requirements-engineering\\puml"
+  ],
+  "SelectedNode": "\\docs\\sprintC\\us003\\01.requirements-engineering\\puml\\us003-system-sequence-diagram-alternative-one.puml",
+  "PreviewInSolutionExplorer": false
+}

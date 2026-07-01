@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "orderRepository\n:OrderRepository" as OrderRepository
+
+autonumber 5
+
+autonumber 5.1
+         activate CTRL
+                group Get deal
+                                CTRL -> PLAT : getOrderRepository()
+                                         activate PLAT
+
+                                         PLAT --> CTRL : OrderRepository
+                                         deactivate PLAT
+
+                                         CTRL -> OrderRepository : addDeal(purchaseOrder)
+                                         activate OrderRepository
+
+                                         OrderRepository -> OrderRepository : addOrder(order)
+                                         activate OrderRepository
+
+                                         OrderRepository -> OrderRepository : validateOrder(order)
+                                         activate OrderRepository
+
+                                         OrderRepository --> OrderRepository
+                                         deactivate OrderRepository
+
+                                         OrderRepository --> OrderRepository
+                                         deactivate OrderRepository
+
+                                         OrderRepository --> CTRL : deal(purchaseOrder)
+                                         deactivate OrderRepository
+end
+autonumber 14
+                                <-- CTRL : deal(purchaseOrder)
+                                deactivate CTRL
+
+@enduml

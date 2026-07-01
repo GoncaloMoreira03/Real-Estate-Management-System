@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "addressRepository\n:AddressRepository" as AddressRepository
+participant "address\n:Address" as Address
+
+autonumber 5
+         -> CTRL : getPropertyAddress()
+autonumber 5.1
+         activate CTRL
+                group Create address
+                                CTRL -> RepositorySingleton : getInstance()
+                                                        activate RepositorySingleton
+
+                                                        RepositorySingleton --> CTRL : repositories
+                                                        deactivate RepositorySingleton
+
+                                                        CTRL -> PLAT : getAddressRepository()
+                                                        activate PLAT
+
+                                                        PLAT --> CTRL : AddressRepository
+                                                        deactivate PLAT
+
+                                                         CTRL -> AddressRepository : createAddress(addressString)
+                                                         activate AddressRepository
+
+                                                         AddressRepository --> Address** : createAddress(addressString)
+                                                         activate Address
+
+                                                         Address --> AddressRepository : address
+                                                         deactivate Address
+
+                                                         AddressRepository --> CTRL : address
+                                                         deactivate AddressRepository
+end
+
+autonumber 14
+                                <-- CTRL : address
+                                deactivate CTRL
+
+@enduml

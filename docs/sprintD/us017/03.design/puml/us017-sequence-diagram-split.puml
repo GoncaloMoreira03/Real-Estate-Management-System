@@ -1,0 +1,65 @@
+@startuml
+autonumber
+actor "Network Manager" as NetworkManager
+
+activate NetworkManager
+
+participant ":ListDealsUI" as UI
+participant ":ListDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories \n:Repositories" as PLAT
+participant "orderRepository\n:OrderRepository" as OrderRepository
+
+
+activate NetworkManager
+
+        NetworkManager -> UI : Want to list all deals made
+                activate UI
+        UI --> CTRL** : create()
+        UI -> CTRL : getDeals()
+        activate CTRL
+                               ref over CTRL
+                                    Get Deals
+                               end
+
+                            CTRL --> UI : dealsList
+                            deactivate CTRL
+
+
+
+                UI --> NetworkManager : Show sorting options (i.e. ascending or descending) by property area\n and ask to select one
+                deactivate UI
+
+                NetworkManager -> UI : Select option
+                activate UI
+
+                UI --> NetworkManager : Show sorting algorithms list (i.e. gnome sort and bubble sort) \nand ask to select one
+                deactivate UI
+
+                NetworkManager -> UI : Select option
+                activate UI
+
+                    alt Sorting algorithm is gnome sort
+                      UI -> CTRL : getListByGnomeSort(sortingOption)
+                      activate CTRL
+
+                  ref over CTRL
+                       Get List By Gnome Sort
+                  end
+                      CTRL --> UI : listByGnomeSort
+                      deactivate CTRL
+
+                    else Sorting algorithm is bubble sort
+                      UI -> CTRL : getListByBubbleSort(sortingOption)
+                      activate CTRL
+                ref over CTRL
+                     Get List By Bubble Sort
+                end
+                      CTRL --> UI : listByBubbleSort
+                      deactivate CTRL
+                    end
+
+       UI --> NetworkManager : Show sorted deals list and time of execution of the algorithm
+       deactivate UI
+
+@enduml

@@ -1,0 +1,54 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "authenticationRepository\n:AuthenticationRepository" as AuthenticationRepository
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "authFacade\n:AuthFacade" as AuthFacade
+
+autonumber 3
+
+ -> CTRL : getCurrentUserEmail()
+autonumber 3.1
+activate CTRL
+    group Get Current User Email
+
+
+           CTRL -> RepositorySingleton : getInstance()
+               activate RepositorySingleton
+
+               RepositorySingleton --> CTRL: repositories
+               deactivate RepositorySingleton
+
+               CTRL -> PLAT : getAuthenticationRepository()
+               activate PLAT
+
+               PLAT --> CTRL: AuthenticationRepository
+               deactivate PLAT
+
+               CTRL -> AuthenticationRepository : getCurrentUserSession()
+               activate AuthenticationRepository
+
+               AuthenticationRepository -> AuthFacade** : getCurrentUserSession()
+               activate AuthFacade
+
+               AuthFacade --> AuthenticationRepository : userSession
+               deactivate AuthFacade
+
+               AuthenticationRepository --> CTRL : userSession
+               deactivate AuthenticationRepository
+    end
+    autonumber 4
+    <-- CTRL  : userEmail
+deactivate CTRL
+
+
+@enduml

@@ -1,0 +1,122 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+left to right direction
+
+
+
+
+class OrderRepository {
+    - orders: ArrayList<PurchaseOrder>
+    + getOrders()
+    + validateOrder(order)
+    + addOrder(order)
+}
+
+
+
+class Repositories {
+    - instance: Repositories
+    - Repositories()
+    + getInstance() : Repositories
+    + getOrderRepository()
+}
+
+class OrderController {
+    + getOrderRepository() : OrderRepository
+    + getAdvertisements() : ArrayList<Advertisement>
+    + showAdvertisementsByOrder(ArrayList<Advertisement> list)
+    + registerOrder(PurchaseOrderDTO order) : boolean
+    + getCurrentClient() : Client
+}
+
+class ApplicationSession{
+    + getInstance()
+    + getCurrentSession()
+}
+
+
+
+class OrderUI {
+
+}
+
+class PurchaseOrder{
+    - orderAmount : double
+    - client : Client
+    - advertisement : Advertisement
+    + PurchaseOrder (orderAmount,client,advertisement)
+    + getOrderAmount() : double
+    + getClient() : Client
+    + getAdvertisement() : Advertisement
+}
+
+class PurchaseOrderDTO{
+    - orderAmount : double
+    - client: ClientDTO
+    - advertisement : AdvertisementDTO
+    + PurchaseOrderDTO (orderAmount,client,advertisement)
+    + getOrderAmount() : double
+    + getClient() : ClientDTO
+    + getAdvertisement() : AdvertisementDTO
+}
+
+class PurchaseOrderMapper{
+    + toDTO(PurchaseOrder purchaseOrder) : PurchaseOrderDTO
+    + toEntity(PurchaseOrderDTO purchaseOrderDTO) : PurchaseOrder
+}
+
+class Client{
+    - name : String
+    - passportCardNumber : String
+    - taxNumber : String
+    - emailAddress : String
+    - phoneNumber: String
+    + Client(name,passportCardNumber,taxNumber,emailAddress,phoneNumber)
+    + anyOwnerHasEmail(emailAddress) : boolean
+}
+
+class Advertisement{
+    - emailAddress : Client
+    - property : Property
+    - propertyType : String
+    - requestType : String
+    - date : String
+    - commission : Commission
+    - advertisementRequest : AdvertisementRequest
+    + Advertisement (emailAddress,property,propertyType,requestType,date,commission)
+    + Advertisement (advertisementRequest,commission,date)
+    + getEmailAddress() : Client
+    + getProperty() : Property
+    + getPropertyType() : String
+    + getRequestType() : String
+    + getDate() : String
+    + getCommission() : Commission
+    + getAdvertisementRequest : AdvertisementRequest
+}
+
+
+OrderUI .> OrderController
+OrderController --> Repositories
+Repositories -> OrderRepository
+OrderController .> ApplicationSession
+OrderController .> PurchaseOrder
+OrderRepository -> PurchaseOrder
+PurchaseOrderDTO <. OrderController
+OrderUI .> PurchaseOrderDTO
+OrderController -> PurchaseOrderMapper
+PurchaseOrder -> Client : created by
+PurchaseOrder --> Advertisement : is associated with
+
+
+
+
+
+
+@enduml

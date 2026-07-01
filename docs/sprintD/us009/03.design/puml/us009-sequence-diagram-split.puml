@@ -1,0 +1,156 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Client" as Client
+participant ":ScheduleVisitUI" as UI
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "authenticationRepository\n:AuthenticationRepository" as AuthenticationRepository
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "authFacade\n:AuthFacade" as AuthFacade
+participant "advertisementRepository\n:AdvertisementRepository" as AdvertisementRepository
+participant ":AdvertisementMapper" as Mapper
+participant "AdvertisementsList: List<Advertisements>" as AdvertisementsList
+participant "AdvertisementsListDto: List<AdvertisementsDto>" as AdvertisementsListDTO
+participant "advertisementDto" as AdvertisementDto
+participant "scheduleVisitRepository\n:ScheduleVisitRepository" as ScheduleVisitRepository
+
+activate Client
+loop While verification == yes
+    Client -> UI : Want to leave a message to the agent to schedule a visit to a property
+    activate UI
+
+    UI --> CTRL** : create()
+
+    UI -> CTRL : getCurrentUserEmail()
+    activate CTRL
+
+    CTRL -> CTRL : getCurrentUserEmail()
+        activate CTRL
+
+    ref over CTRL
+        Get current user email
+    end
+
+CTRL --> CTRL : userEmail
+    deactivate CTRL
+
+    CTRL -->  UI : userEmail
+    deactivate CTRL
+
+    UI -> CTRL : getCurrentClientName()
+    activate CTRL
+
+CTRL -> CTRL : getCurrentClientName()
+    activate CTRL
+
+    ref over CTRL
+        Get current client name
+    end
+
+    CTRL --> CTRL : clientName
+        deactivate CTRL
+
+    CTRL --> UI : clientName
+    deactivate CTRL
+
+    UI -> CTRL : getCurrentClientPhoneNumber()
+        activate CTRL
+
+CTRL -> CTRL : getCurrentClientPhoneNumber()
+        activate CTRL
+
+    ref over CTRL
+        Get current client phone number
+    end
+
+    CTRL --> CTRL : clientPhoneNumber
+            deactivate CTRL
+
+        CTRL --> UI : clientPhoneNumber
+        deactivate CTRL
+
+    UI -> CTRL : getAdvertisementsSortedByTheMostRecentToTheOldest()
+    activate CTRL
+
+    ref over CTRL
+            Get advertisements sorted by the most recent to the oldest
+    end
+
+                    CTRL --> UI : advertisementsSortedByTheMostRecentToTheOldest
+                deactivate CTRL
+
+                UI -> CTRL : getAdvertisementsList()
+                activate CTRL
+
+                    ref over CTRL
+                            Get advertisements list dto
+                    end
+
+                    CTRL --> UI : advertisementListDto
+                    deactivate CTRL
+
+            UI --> Client : Show the advertisements list and ask to select one
+            deactivate UI
+
+            Client -> UI : Select the advertisement
+            activate UI
+
+            UI --> Client : Request data (i.e. date and time (i.e. start time and end time))
+            deactivate UI
+
+            Client -> UI : Type requested data
+            activate UI
+
+            UI -> CTRL : isOverlappingSchedules(date, startTime, endTime)
+            activate CTRL
+
+           ref over CTRL
+                                       Get schedule visits by date
+                               end
+
+            CTRL --> UI : scheduleVisitsByDate
+            deactivate CTRL
+
+            UI --> Client : Show data and ask for confirmation
+            deactivate UI
+
+            Client -> UI : Submit
+            activate UI
+
+            UI -> CTRL : createVisitRequest(name, phone number, date, start time, end time)
+                activate CTRL
+
+                   CTRL -> ScheduleVisitRepository : createVisitRequest(date, start time, end time)
+                   activate ScheduleVisitRepository
+
+                   ref over ScheduleVisitRepository
+                        Create visit request
+                   end
+
+                   ScheduleVisitRepository --> CTRL : Visit Request
+                   deactivate ScheduleVisitRepository
+
+                   CTRL --> UI : Visit Request
+                   deactivate CTRL
+
+                   UI -> CTRL : sendMessageEmailToAgent(agentEmail, name, propertyID, phoneNumber, date, startTime, endTime)
+                               activate CTRL
+
+                       ref over CTRL
+                        Send message email to agent
+                       end
+
+                       CTRL -->  UI : sendEmailToAgent
+                       deactivate CTRL
+
+    UI --> Client : Display operation success
+    deactivate UI
+end
+@enduml

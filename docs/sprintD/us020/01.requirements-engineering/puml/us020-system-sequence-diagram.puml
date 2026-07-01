@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US020
+
+autonumber
+
+actor client
+participant ":System" as System
+
+activate client
+
+        client -> System : Ask to read the response for the appointment request
+        activate System
+
+        System --> client : Show the information about the property, the date of the appointment, the agent name and phone number
+        deactivate System
+
+        alt If the client accepts
+
+        client -> System : The appointment is confirmed
+        activate System
+
+        System --> client : Display appointment accepted
+        deactivate System
+
+        end
+
+        alt if the client declines
+
+        client -> System : The appointment is declined
+        activate System
+
+        System --> client : Ask the client what is the reason for not accepting the appointment
+        deactivate System
+
+        client -> System: Type the reason for not accepting the appointment
+        activate System
+
+        System-->client: Display appointment rejected
+        deactivate System
+        end
+
+     deactivate System
+
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "employeeRepository\n:EmployeeRepository" as EmployeeRepository
+
+autonumber 71
+-> CTRL : getCurrentUserName()
+autonumber 71.1
+activate CTRL
+
+group Get User Name
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+    CTRL -> PLAT : getEmployeeRepository()
+    activate PLAT
+
+    PLAT --> CTRL : EmployeeRepository
+    deactivate PLAT
+
+    CTRL -> EmployeeRepository : getUserByEmail(userEmail)
+    activate EmployeeRepository
+
+    EmployeeRepository --> CTRL : employee
+    deactivate EmployeeRepository
+end
+autonumber 72
+    <-- CTRL: userName
+deactivate CTRL
+
+@enduml

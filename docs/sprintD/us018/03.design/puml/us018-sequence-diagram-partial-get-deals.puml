@@ -1,0 +1,119 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":ListDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories \n:Repositories" as PLAT
+participant "orderRepository\n:OrderRepository" as OrderRepository
+participant "orders\n: List<PurchaseOrders>" as Orders
+participant "listPurchasesSold\n: List<PurchaseOrders>" as ListPurchasesSold
+participant "listHousesAndApartmentsSold\n: List<PurchaseOrders>" as ListHousesAndApartmentsSold
+participant "DealsMapper" as Mapper
+participant "dealsListDTO\n: List<DealsDTO>" as DealsDTO
+participant "DealDTO" as DealDTO
+autonumber 3
+-> CTRL : getDeals()
+autonumber 3.1
+activate CTRL
+
+group Get Orders Sold
+                               CTRL -> RepositorySingleton : getInstance()
+                               activate RepositorySingleton
+
+                               RepositorySingleton --> CTRL: repositories
+                               deactivate RepositorySingleton
+
+                               CTRL -> PLAT : getOrderRepository()
+                               activate PLAT
+
+                               PLAT --> CTRL: orderRepository
+                               deactivate PLAT
+
+                               CTRL -> OrderRepository: getDeals()
+                               activate OrderRepository
+
+                       OrderRepository -> OrderRepository: getPurchasesSold()
+
+                       activate OrderRepository
+                       OrderRepository --> Orders** : create()
+                       OrderRepository --> ListPurchasesSold** : create()
+
+                   loop For each object in orders
+                       alt Purchase order status is accepted
+                       OrderRepository -> Orders : purchaseOrder = get(i)
+                       activate Orders
+                       deactivate Orders
+
+                       OrderRepository -> ListPurchasesSold: add(purchaseOrder)
+                       activate ListPurchasesSold
+                       deactivate ListPurchasesSold
+                       end
+                   end
+
+                   OrderRepository -->  OrderRepository : listPurchasesSold
+                   deactivate OrderRepository
+
+                               OrderRepository -> OrderRepository: getHousesAndApartmentsSold()
+                               activate OrderRepository
+
+                       OrderRepository --> ListHousesAndApartmentsSold** : create()
+
+                   loop For each object in listPurchasesSold
+                       alt Purchase sold is house or apartment
+                       OrderRepository -> ListPurchasesSold : purchaseSold = get(i)
+                       activate ListPurchasesSold
+                       deactivate ListPurchasesSold
+
+                       OrderRepository -> ListHousesAndApartmentsSold: add(purchaseSold)
+                       activate ListHousesAndApartmentsSold
+                       deactivate ListHousesAndApartmentsSold
+                       end
+                   end
+
+                   OrderRepository -->  OrderRepository : listHousesAndApartmentsSold
+                               deactivate OrderRepository
+
+                   OrderRepository -> OrderRepository : getDealsListDTO()
+                   activate OrderRepository
+                               OrderRepository --> Mapper** : create()
+
+                               activate Mapper
+                               OrderRepository ->  Mapper : toDTO(dealsList)
+
+                               Mapper --> DealsDTO** : create()
+
+                           loop For each object in deals list
+                               Mapper -> ListHousesAndApartmentsSold : deal = get(i)
+                               activate ListHousesAndApartmentsSold
+                               deactivate ListHousesAndApartmentsSold
+
+                               Mapper -> Mapper : dealDTO = toDTO(deal)
+                               activate Mapper
+
+                               Mapper --> DealDTO**: create()
+                               activate DealDTO
+                               DealDTO --> Mapper : dealDTO
+                               deactivate DealDTO
+
+                               Mapper -> DealsDTO: add(dealDTO)
+                               activate DealsDTO
+                               deactivate DealsDTO
+                           end
+                               Mapper --> Mapper : dealsListDTO
+                               deactivate Mapper
+
+                               Mapper --> OrderRepository: dealsListDTO
+                               deactivate Mapper
+                               OrderRepository --> OrderRepository: dealsListDTO
+                               deactivate OrderRepository
+
+                               OrderRepository --> CTRL : dealsList
+                               deactivate OrderRepository
+end
+autonumber 4
+    <-- CTRL: dealsList
+deactivate OrderRepository
+
+@enduml

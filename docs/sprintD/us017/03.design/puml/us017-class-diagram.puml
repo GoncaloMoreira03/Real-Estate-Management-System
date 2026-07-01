@@ -1,0 +1,116 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+
+class Repositories {
+    -Repositories()
+    +getInstance() : Repositories
+    +getPurchaseOrderRepository()
+    +getAlgorithmRepository()
+}
+
+class ListDealsController {
+  +ListDealsController()
+  +getPurchaseOrderRepository()
+  +getAlgorithmRepository()
+  +getDeals()
+  +getListByGnomeSort(sortingOption)
+  +getListByBubbleSort(sortingOption)
+
+}
+
+class OrderRepository {
+-purchaseOrders : List<PurchaseOrder>
++getPurchasesSold()
++getDeals()
+}
+
+class AlgorithmRepository {
+-algorithm : Algorithm
+  +getListByGnomeSort(sortingOption)
+  +getListByBubbleSort(sortingOption)
+}
+
+class Algorithm {
+  +getListByGnomeSort(sortingOption)
+  +getListByBubbleSort(sortingOption)
+}
+
+enum OrderStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+
+    -String value
+    -OrderStatus(value)
+    +getValue()
+}
+
+class PurchaseOrder {
+-orderAmount : Double
+-client : Client
+-String : orderStatus
+-advertisement : Advertisement
+-salePrice : double
+-dateOfSale : String
++getOrderAmount()
++getClient()
++getStatus()
++getAdvertisement()
++getSalePrice()
++getDateOfSale()
+}
+
+class DealDTO {
+-advertisement : Advertisement
+-sale : double
+-dateOfSale : String
+-status : String
++DealDTO()
++getAdvertisement()
++getSale()
++getDateOfSale()
++getStatus()
+}
+
+class DealMapper {
++toDTO(purchaseOrder)
++toDTO(purchaseOrderList)
+}
+
+class ListDealsUI {
+ }
+
+
+ListDealsUI ..> ListDealsController
+ListDealsUI ..> DealDTO
+
+ListDealsController .> Repositories : repositories
+ListDealsController ..> OrderRepository : orderRepository
+ListDealsController ..> AlgorithmRepository : algorithmRepository
+ListDealsController ..> Algorithm : algorithm
+ListDealsController .> DealDTO
+ListDealsController .> DealMapper
+
+
+OrderRepository --> "*" PurchaseOrder : contains
+AlgorithmRepository --> "*" Algorithm : contains
+
+Repositories --> Repositories : instance
+Repositories --> "1" OrderRepository
+Repositories --> "1" AlgorithmRepository
+
+PurchaseOrder "1" -> "1" OrderStatus
+
+DealMapper ..> DealDTO
+DealMapper ..> PurchaseOrder
+
+@enduml

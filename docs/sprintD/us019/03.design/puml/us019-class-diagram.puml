@@ -1,0 +1,109 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+class Repositories {
+    - Repositories()
+    + getInstance() : Repositories
+    + getStoreRepository
+    + getOrderRepository
+}
+
+class DivideIntoSubsetsController {
+    + DivideIntoSubsetsController()
+    + getStoreRepository()
+    + getOrderRepository()
+    + getPurchasesSold()
+    + generateSubsets()
+    + addToList()
+    + outputToString()
+}
+
+class DivideIntoSubsetsUI {
+
+}
+
+class StoreRepository {
+    - storesList<Store>
+    + getListOfStoreIds(size)
+    + getPropertiesPerStore(id, listPurchasesSold)
+    + getListOfPropertiesPerStore(size, listPurchaseSold)
+    + divideIntoSubsets(nums)
+    + calculateSum(nums)
+    + subsetToString(subset)
+    + nums(numberOfStores, listPurchaseSold)
+}
+
+class DealDTO {
+-advertisement : Advertisement
+-sale : double
+-dateOfSale : String
+-status : String
++DealDTO()
++getAdvertisement()
++getSale()
++getDateOfSale()
++getStatus()
+}
+
+class DealMapper {
++toDTO(purchaseOrder)
++toDTO(purchaseOrderList)
+}
+
+enum OrderStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+
+    -String value
+    -OrderStatus(value)
+    +getValue()
+}
+
+class PurchaseOrder {
+-orderAmount : Double
+-client : Client
+-String : orderStatus
+-advertisement : Advertisement
+-salePrice : double
+-dateOfSale : String
++getOrderAmount()
++getClient()
++getStatus()
++getAdvertisement()
++getSalePrice()
++getDateOfSale()
+}
+
+class OrderRepository {
+-purchaseOrders : List<PurchaseOrder>
++getPurchasesSold()
++getHousesAndApartmentsSold()
++getDeals()
+}
+
+DivideIntoSubsetsUI .> DivideIntoSubsetsController
+DivideIntoSubsetsUI ..> DealDTO
+
+DivideIntoSubsetsController .> Repositories : repositories
+DivideIntoSubsetsController .> StoreRepository : storeRepository
+DivideIntoSubsetsController .> OrderRepository : orderRepository
+
+OrderRepository --> "*" PurchaseOrder : contains
+PurchaseOrder "1" -> "1" OrderStatus
+DealMapper ..> PurchaseOrder
+DealMapper ..> DealDTO
+Repositories -> Repositories : instance
+Repositories --> "1" StoreRepository
+
+DivideIntoSubsetsController .> DealDTO
+DivideIntoSubsetsController .> DealMapper
+@enduml

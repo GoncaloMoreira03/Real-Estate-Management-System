@@ -1,0 +1,173 @@
+@startuml
+autonumber
+actor "Agent" as A
+
+activate A
+
+participant ":BookingListUI" as UI
+participant ":ManageBookingRequestController" as CTRL
+participant ":Repositories" as REPO
+participant "repositories :Repositories" as repo
+participant ":ApplicationSession" as exportA
+participant ":VisitRequest" as svREPO
+participant "advertisement :Advertisement" as advertisement
+participant "property :Property" as property
+participant "agent :Agent" as agent
+
+
+participant ":SendEmailAcceptingPurchaseOrder" as exportA
+participant "<interface> :Email" as interface
+participant ":GmailService" as gmail
+participant ":DEIService" as DEI
+participant ":GmailAdapter " as gmailAdapter
+participant ":DEIServiceAdapter" as deiAdapter
+
+A -> UI : Ask if the agent want to respond to booking requests
+activate UI
+ref over UI : US15 : list all the booking requests
+
+
+
+UI --> A : List all the booking requests
+deactivate UI
+alt if response = Yes
+
+A -> UI : Select one booking request
+activate UI
+UI -> CTRL** : create()
+
+activate CTRL
+
+CTRL -> REPO : getInstance()
+activate REPO
+
+REPO --> CTRL : repositories
+deactivate REPO
+
+
+CTRL -> repo : getScheduleVisitRepository()
+activate repo
+
+repo --> CTRL : scheduleVisitRepository
+deactivate repo
+
+
+
+
+
+CTRL --> UI :
+deactivate CTRL
+UI --> A : Ask to type an email response
+deactivate CTRL
+
+deactivate UI
+
+A -> UI : Submit response
+activate UI
+
+
+
+
+UI --> A : Show the typed response and ask for submission
+deactivate UI
+
+A -> UI : Submit confirmation
+activate UI
+
+
+UI -> CTRL : RespondVisitRequest(visitRequestDTO, typedResponse)
+activate CTRL
+
+note over CTRL: getting all the necessary data for the email content
+
+CTRL -> svREPO : getAdvertisement()
+activate svREPO
+
+svREPO --> CTRL : advertisement
+deactivate svREPO
+
+CTRL -> advertisement : getProperty()
+activate advertisement
+
+advertisement --> CTRL : property
+deactivate advertisement
+
+CTRL -> property : getAddress()
+activate property
+
+property --> CTRL : address
+deactivate property
+
+CTRL -> advertisement : getAgent()
+activate advertisement
+
+advertisement --> CTRL : agent
+deactivate advertisement
+
+CTRL -> agent : getPhoneNumber()
+activate agent
+
+agent --> CTRL : agentPhoneNumber
+deactivate agent
+
+CTRL -> agent : getName()
+activate agent
+
+agent --> CTRL : agentName
+deactivate agent
+
+
+note over CTRL: sending an email
+CTRL -> exportA** : create()
+
+
+CTRL -> exportA : getEmailService()
+activate exportA
+
+exportA --> CTRL : emailService
+deactivate exportA
+
+
+
+deactivate interface
+
+
+
+
+CTRL -> interface : sendEmail(typedResponse, address, agentPhoneNumber, agentName)
+activate interface
+
+
+
+
+
+
+
+interface --> CTRL: display operation success
+deactivate
+
+
+
+
+
+CTRL -> svREPO : find(visitRequestDTO))
+activate svREPO
+
+svREPO --> CTRL : visitRequest
+deactivate svREPO
+
+CTRL -> svREPO : changeStatus(status)
+activate svREPO
+
+svREPO --> CTRL
+deactivate svREPO
+CTRL --> UI
+
+deactivate CTRL
+
+UI --> A : display operation success
+deactivate UI
+
+end if
+
+@enduml

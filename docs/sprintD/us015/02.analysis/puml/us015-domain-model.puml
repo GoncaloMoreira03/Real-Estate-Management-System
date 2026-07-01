@@ -1,0 +1,76 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+abstract class Person {
+     name
+     passportCardNumber
+     taxNumber
+     emailAddress
+     phoneNumber
+}
+
+abstract class Employee {
+
+}
+
+class Agent {
+
+}
+
+class Visit {
+    date
+    startTime
+    endTime
+}
+
+abstract class Property {
+    area
+    price
+    distanceFromCity
+}
+
+class House {
+    existenceBasement
+    existenceLoft
+    sunExposure
+}
+
+abstract class Residence {
+    numberBedrooms
+    numberBathrooms
+    numberParkingSpaces
+}
+
+class Client {
+
+}
+
+class Advertisement {
+    advertisementID
+    salePrice
+    date
+}
+
+Agent "1" -- "*" Visit : confirms >
+Employee <|-- Agent
+
+Visit "1" -- "*" Property : to a >
+
+Property <|-- Residence
+
+Residence <|-- House
+
+Person <|- Employee
+
+Client "1" -- "*" Visit : schedule a >
+Client "1" -- "*" Advertisement : views >
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US011
+
+autonumber
+
+actor agent
+participant ":System" as System
+
+activate agent
+
+        agent -> System : Ask to list all purchase orders
+        activate System
+
+        System --> agent : Show the property types (i.e land, house, apartment) and ask to select one
+        deactivate System
+
+        agent -> System : Select one property type
+        activate System
+
+        System --> agent : List all the purchase orders grouped by advertisement and sorted by the highest ammount (descending)
+        deactivate System
+
+        agent-> System : Select one of the purchase orders
+        activate System
+
+        System --> agent : Ask the agent to accept or decline the order
+                deactivate System
+
+
+
+
+
+     alt If the agent accepts
+        agent -> System : Select accept
+        activate System
+
+     end
+
+     alt if the agent declines
+         agent -> System : Select decline
+     end
+
+     System --> agent : Inform operation success
+
+
+
+     deactivate System
+
+
+
+
+
+
+
+@enduml

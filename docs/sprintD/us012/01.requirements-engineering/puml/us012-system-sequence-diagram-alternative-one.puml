@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US012
+
+autonumber
+
+actor "System Administrator" as ADM
+participant ":System" as System
+
+activate ADM
+
+    ADM -> System : Ask to import information from a legacy system
+    activate System
+
+    System --> ADM : Request data (i.e. CSV file)
+    deactivate System
+
+    ADM -> System : Type requested data
+    activate System
+
+    System --> ADM : Show data and display operation success
+    deactivate System
+
+@enduml

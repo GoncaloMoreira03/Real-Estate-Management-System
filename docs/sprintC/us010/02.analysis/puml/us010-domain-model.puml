@@ -1,0 +1,117 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+abstract class Person {
+    name
+    passportCardNumber
+    taxNumber
+    emailAddress
+    phoneNumber
+}
+
+class Client {
+}
+
+class Agent {
+}
+
+class Commission {
+}
+
+class Address {
+    streetName
+    cityName
+    zipCode
+    district
+
+}
+
+class AdvertisementRequest{
+}
+
+class Advertisement{
+    date
+}
+
+class Property{
+    type
+    area
+    distanceFromCity
+    price
+    photographs
+}
+
+
+
+class Photograph{
+    URI
+}
+
+abstract class Residence {
+    numberBedrooms
+    numberBathrooms
+    numberParkingSpaces
+}
+
+class House {
+    existenceBasement
+    existenceLoft
+    sunExposure
+}
+
+
+
+class SaleAdvertisementRequest {
+    totalPrice
+}
+
+class RentAdvertisementRequest {
+    rentPricePerMonth
+}
+
+class PurchaseOrder {
+    orderAmount
+    advertisementId
+
+}
+
+
+
+Person <|-- Client
+Person <|-- Agent
+Person "1" -- "1" Address : located at >
+
+SaleAdvertisementRequest --|> AdvertisementRequest
+RentAdvertisementRequest --|> AdvertisementRequest
+RequestType --|> AdvertisementRequest
+AdvertisementRequest - Advertisement : becomes >
+
+Advertisement - Property : has >
+
+Residence -u|> Property
+
+House -u|> Residence
+
+Property "1...*" -- Photograph : has >
+
+Agent -u AdvertisementRequest : analyzes >
+
+Agent - Advertisement : publishes >
+
+Agent - Commission : defines >
+
+Advertisement -l Commission : needs >
+
+Advertisement - PurchaseOrder : has >
+
+PurchaseOrder - Client : creates >
+@enduml

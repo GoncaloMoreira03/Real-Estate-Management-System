@@ -1,0 +1,185 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Client" as client
+participant ":AnswerAppointmentUI" as UI
+participant ":AnswerAppointmentController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant ":ApplicationSession" as APPSS
+participant "appSession\n:ApplicationSession" as APP
+participant ":ClientRepository" as CLTREPO
+participant ":ScheduleVisitRepository" as SCHREPO
+participant "VisitRequestDTOList\n:List<VisitRequestDTO>" as VDTOL
+participant "ClientDTOList\n:List<ClientDTO>" as CDTOL
+participant ClientMapper as CM
+participant VisitRequestMapper as VRM
+
+Activate client
+
+    client -> UI:Ask to answer the appointment request
+    Activate UI
+
+    UI -> CTRL** : create
+    activate CTRL
+
+    CTRL -> CTRL : getCurrentClient()
+    activate CTRL
+
+    CTRL -> APPSS: getInstance()
+    activate APPSS
+
+    APPSS --> CTRL: appSession
+    deactivate APPSS
+
+    CTRL -> APP: getCurrentSession()
+    activate APP
+
+    APP --> CTRL: currentSession
+    deactivate APP
+
+    CTRL --> UI : currentClient
+    deactivate CTRL
+
+    UI->CTRL : getClient()
+    activate CTRL
+
+    CTRL->PLAT: getClientRepository()
+    activate PLAT
+
+    PLAT --> CTRL: clientRepository
+    deactivate PLAT
+
+    CTRL->CLTREPO : getClientList()
+    activate CLTREPO
+
+    CLTREPO -->CTRL :clientList
+    deactivate CLTREPO
+
+    CTRL->CM:toDTOList(clients)
+    activate CM
+
+     CM -> CDTOL**: creates()
+
+        loop for each client in clients
+
+            CM -> CM: clientDTO =\n ToDTO(client))
+            activate CM
+
+                CM -> ClientDTO**: create(client)
+                activate CDTOL
+
+                    CM -> CDTOL: add(clientDTO)
+                deactivate CDTOL
+            deactivate CM
+        end
+
+    CM-->CTRL: clientsDTO
+    deactivate CM
+
+    CTRL-->UI:clientsDTO
+    deactivate CTRL
+
+    UI -> CTRL : getVisitsDTO()
+    activate CTRL
+
+    CTRL -> CTRL : getVisits()
+    activate CTRL
+
+    CTRL -> RepositorySingleton : getInstance()
+    activate RepositorySingleton
+
+    RepositorySingleton --> CTRL: repositories
+    deactivate RepositorySingleton
+
+    CTRL -> PLAT : getScheduleVisitRepository()
+    activate PLAT
+
+    PLAT --> CTRL: ScheduleVisitRepository
+    deactivate PLAT
+
+    CTRL -> SCHREPO : getVisitsList()
+    activate SCHREPO
+
+    SCHREPO --> CTRL : visitsList
+    deactivate SCHREPO
+
+    CTRL --> CTRL : visits
+    deactivate CTRL
+
+    CTRL -> VRM : toDTOList(visits)
+    activate VRM
+    ref over VRM
+       US15
+      end
+    VRM -> VDTOL**: creates()
+
+    loop for each visitRequest in visits
+
+        VRM -> VRM: visitRequestDTO =\n ToDTO(visitRequest))
+        activate VRM
+
+            VRM -> VisitRequestDTO**: create(visitRequest)
+            activate VDTOL
+
+                VRM -> VDTOL: add(visitRequestDTO)
+            deactivate VDTOL
+        deactivate VRM
+    end
+
+    VRM --> CTRL: visitsDTO
+    deactivate VRM
+
+    CTRL --> UI : visitsDTO
+    deactivate CTRL
+
+
+    UI->CTRL : getAdvertisementByClientEmail()
+    activate CTRL
+
+    CTRL-->UI: advertisement
+    deactivate CTRL
+
+    UI->CTRL:getVisitRequest()
+    activate CTRL
+
+    CTRL-->UI: visitRequestDTO
+    deactivate CTRL
+
+    UI->UI:displayAgentInfo(advertisements)
+    UI->UI:displayVisitRequestInfo(visitRequestDTO)
+
+    UI->CTRL:sendNotification(notification)
+    activate CTRL
+
+
+    UI-->client: Confirm or decline the appointment request
+    deactivate UI
+
+    alt if option=yes
+        client->UI: yes
+        activate UI
+        UI-->client: Your appointment is scheduled
+        deactivate UI
+    end
+
+    alt if option=no
+
+    client->UI: no
+    activate UI
+
+    UI-->client: Explain the reason for not accepting the appointment request
+    activate client
+
+    client->UI: Type the reason for not accepting
+    activate UI
+
+    UI-->client: Your appointment has been rejected
+    deactivate UI
+
+    end
+    @enduml

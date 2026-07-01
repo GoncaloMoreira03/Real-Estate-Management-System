@@ -1,0 +1,184 @@
+@startuml
+autonumber
+actor "Network Manager" as NetworkManager
+
+activate NetworkManager
+
+participant ":ListDealsUI" as UI
+participant ":ListDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories \n:Repositories" as PLAT
+participant "orderRepository\n:OrderRepository" as OrderRepository
+participant "orders\n: List<PurchaseOrders>" as Orders
+participant "listPurchasesSold\n: List<PurchaseOrders>" as ListPurchasesSold
+participant "DealsMapper" as Mapper
+participant "dealsListDTO\n: List<DealsDTO>" as DealsDTO
+participant "DealDTO" as DealDTO
+participant "algorithmRepository\n:AlgorithmRepository" as AlgorithmRepository
+participant "Algorithm" as Algorithm
+
+activate NetworkManager
+
+        NetworkManager -> UI : Ask to list all deals made
+                activate UI
+        UI --> CTRL** : create()
+        UI -> CTRL : getDeals()
+        activate CTRL
+                            CTRL -> RepositorySingleton : getInstance()
+                            activate RepositorySingleton
+
+                            RepositorySingleton --> CTRL: repositories
+                            deactivate RepositorySingleton
+
+                            CTRL -> PLAT : getOrderRepository()
+                            activate PLAT
+
+                            PLAT --> CTRL: orderRepository
+                            deactivate PLAT
+
+                            CTRL -> OrderRepository: getDeals()
+                            activate OrderRepository
+
+                    OrderRepository -> OrderRepository: getPurchasesSold()
+
+                    activate OrderRepository
+                    OrderRepository --> Orders** : create()
+                    OrderRepository --> ListPurchasesSold** : create()
+
+                loop For each object in orders
+                    alt Purchase order status is accepted
+                    OrderRepository -> Orders : purchaseOrder = get(i)
+                    activate Orders
+                    deactivate Orders
+
+                    OrderRepository -> ListPurchasesSold: add(purchaseOrder)
+                    activate ListPurchasesSold
+                    deactivate ListPurchasesSold
+                    end
+                end
+
+                OrderRepository -->  OrderRepository : listPurchasesSold
+                deactivate OrderRepository
+
+                OrderRepository -> OrderRepository : getDealsListDTO()
+                activate OrderRepository
+                            OrderRepository --> Mapper** : create()
+
+                            activate Mapper
+                            OrderRepository ->  Mapper : toDTO(dealsList)
+
+                            Mapper --> DealsDTO** : create()
+
+                        loop For each object in deals list
+                            Mapper -> ListPurchasesSold : deal = get(i)
+                            activate ListPurchasesSold
+                            deactivate ListPurchasesSold
+
+                            Mapper -> Mapper : dealDTO = toDTO(deal)
+                            activate Mapper
+
+                            Mapper --> DealDTO**: create()
+                            activate DealDTO
+                            DealDTO --> Mapper : dealDTO
+                            deactivate DealDTO
+
+                            Mapper -> DealsDTO: add(dealDTO)
+                            activate DealsDTO
+                            deactivate DealsDTO
+                        end
+                            Mapper --> Mapper : dealsListDTO
+                            deactivate Mapper
+
+                            Mapper --> OrderRepository: dealsListDTO
+                            deactivate Mapper
+                            OrderRepository --> OrderRepository: dealsListDTO
+                            deactivate OrderRepository
+
+                            OrderRepository --> CTRL : dealsList
+                            deactivate OrderRepository
+
+                            CTRL --> UI : dealsList
+                            deactivate CTRL
+
+
+
+                UI --> NetworkManager : Show sorting options (i.e. ascending or descending) by property area\n and ask to select one
+                deactivate UI
+
+                NetworkManager -> UI : Select option
+                activate UI
+
+                UI --> NetworkManager : Show sorting algorithms list (i.e. gnome sort and bubble sort) \nand ask to select one
+                deactivate UI
+
+                NetworkManager -> UI : Select option
+                activate UI
+
+                    alt Sorting algorithm is gnome sort
+                      UI -> CTRL : getListByGnomeSort(sortingOption)
+                      activate CTRL
+
+                       CTRL -> RepositorySingleton : getInstance()
+                      activate RepositorySingleton
+
+                          RepositorySingleton --> CTRL: repositories
+                      deactivate RepositorySingleton
+
+                      CTRL -> PLAT : getAlgorithmRepository()
+                      activate PLAT
+
+                          PLAT --> CTRL: AlgorithmRepository
+                      deactivate PLAT
+
+                      CTRL -> AlgorithmRepository : getListByGnomeSort(sortingOption)
+                      activate AlgorithmRepository
+
+                AlgorithmRepository --> Algorithm**: create()
+                activate Algorithm
+                AlgorithmRepository -> Algorithm: getListByGnomeSort(dealsList, sortingOption)
+                Algorithm --> AlgorithmRepository: listByGnomeSort
+                deactivate Algorithm
+
+                          AlgorithmRepository --> CTRL : listByGnomeSort
+                      deactivate AlgorithmRepository
+
+                      CTRL --> UI : listByGnomeSort
+                      deactivate CTRL
+
+                    else Sorting algorithm is bubble sort
+                      UI -> CTRL : getListByBubbleSort(sortingOption)
+                      activate CTRL
+
+                       CTRL -> RepositorySingleton : getInstance()
+                      activate RepositorySingleton
+
+                          RepositorySingleton --> CTRL: repositories
+                      deactivate RepositorySingleton
+
+                      CTRL -> PLAT : getAlgorithmRepository()
+                      activate PLAT
+
+                          PLAT --> CTRL: AlgorithmRepository
+                      deactivate PLAT
+
+                      CTRL -> AlgorithmRepository : getListByBubbleSort(sortingOption)
+                      activate AlgorithmRepository
+
+                AlgorithmRepository --> Algorithm**: create()
+                activate Algorithm
+                AlgorithmRepository -> Algorithm: getListByBubbleSort(dealsList, sortingOption)
+                Algorithm --> AlgorithmRepository: listByBubbleSort
+                deactivate Algorithm
+
+
+                          AlgorithmRepository --> CTRL : listByBubbleSort
+                      deactivate AlgorithmRepository
+
+                      CTRL --> UI : listByBubbleSort
+                      deactivate CTRL
+                    end
+
+       UI --> NetworkManager : Show sorted deals list and time of execution of the algorithm
+       deactivate UI
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishRequestController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRepository:\nAdvertisementRepository" as AdvertisementRepository
+participant "advertisement\n:Advertisement" as Advertisement
+
+autonumber 21
+-> CTRL : createAdvertisementFromRequest (advertisementRequest, date, commission, salePrice)
+autonumber 21.1
+activate CTRL
+
+group Create Advertisement From Request
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getAdvertisementRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: advertisementRepository
+                    deactivate PLAT
+
+                       CTRL -> AdvertisementRepository : createAdvertisementFromRequest(advertisementRequest, date, commission, salePrice)
+                       activate AdvertisementRepository
+
+                       AdvertisementRepository --> Advertisement** : createAdvertisementFromRequest(advertisementRequest, date, commission, salePrice)
+                       activate Advertisement
+
+                       Advertisement --> AdvertisementRepository: advertisement
+                       deactivate Advertisement
+
+                       AdvertisementRepository -> AdvertisementRepository : addAdvertisement(advertisement)
+                       activate AdvertisementRepository
+
+                       AdvertisementRepository -> AdvertisementRepository : validateAdvertisement(advertisement)
+                       activate AdvertisementRepository
+
+                       AdvertisementRepository --> AdvertisementRepository
+                       deactivate AdvertisementRepository
+
+                       AdvertisementRepository --> AdvertisementRepository
+                       deactivate AdvertisementRepository
+
+                       AdvertisementRepository --> CTRL : advertisement
+                       deactivate AdvertisementRepository
+                       deactivate Advertisement
+end
+autonumber 22
+    <-- CTRL: advertisement
+deactivate CTRL
+
+@enduml

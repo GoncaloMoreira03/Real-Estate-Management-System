@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US016
+
+autonumber
+
+actor agent
+participant ":System" as System
+
+activate agent
+
+        agent -> System : Ask to respond to booking requests
+        activate System
+
+        System --> agent : Show all the booking requests and ask to choose one
+        deactivate System
+
+        agent -> System : Select one booking request
+        activate System
+
+        System --> agent : Ask to type an email response
+        deactivate System
+
+        agent-> System : Type response
+        activate System
+
+        System --> agent : Show the typed response and ask for submission
+        deactivate System
+
+        agent -> System : Submit confirmation
+        activate System
+
+        System --> agent : Display operation success
+        deactivate System
+
+@enduml

@@ -1,0 +1,73 @@
+ @startuml
+ autonumber
+
+
+
+
+ participant ":ManagePurchaseOrdersController" as CTRL
+ participant ":Repositories" as REPO
+ participant "repositories :Repositories" as repo
+
+ participant ":AgentListRepository" as agentREPO
+
+
+ participant ":AuthenticationRepository" as authREPO
+ participant ":AuthFacade" as auth
+
+
+ autonumber 1
+ -> CTRL : getLoggedAgent()
+
+
+activate CTRL
+
+
+ CTRL -> REPO : getInstance()
+
+
+
+
+ activate REPO
+
+
+ REPO --> CTRL : repositories
+ deactivate REPO
+
+ group Get Logged Agent
+
+ CTRL -> repo : getAuthenticationRepository()
+ activate repo
+
+ repo --> CTRL : authRepository
+ deactivate repo
+
+ CTRL -> authREPO : getCurrentUserSession()
+ activate authREPO
+
+ authREPO -> auth : getCurrentUserSession()
+ activate auth
+
+ auth --> authREPO : userSession
+ deactivate auth
+
+ authREPO --> CTRL : userSession
+ deactivate authREPO
+
+ CTRL -> repo : getAgentListRepository()
+ activate repo
+
+ repo --> CTRL : agentListRepository
+ deactivate repo
+
+ CTRL -> AgentListRepository : getPersonByUserSession(userSession)
+ activate AgentListRepository
+
+AgentListRepository --> CTRL : agent
+ deactivate AgentListRepository
+
+ end
+autonumber 14
+<-- CTRL : agent
+
+
+ @enduml

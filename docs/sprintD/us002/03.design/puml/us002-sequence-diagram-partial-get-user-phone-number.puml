@@ -1,0 +1,28 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+
+participant ":PublishController" as CTRL
+participant "repositories\n:Repositories" as PLAT
+participant "employeeRepository\n:EmployeeRepository" as EmployeeRepository
+
+autonumber 73
+-> CTRL : getCurrentUserPhoneNumber()
+autonumber 73.1
+activate CTRL
+
+group Get User Phone Number
+
+    CTRL -> EmployeeRepository : getUserByEmail(userEmail)
+    activate EmployeeRepository
+
+    EmployeeRepository --> CTRL : employee
+    deactivate EmployeeRepository
+end
+autonumber 74
+    <-- CTRL: userPhoneNumber
+deactivate CTRL
+
+@enduml

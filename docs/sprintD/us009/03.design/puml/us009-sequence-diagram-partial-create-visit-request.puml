@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+
+participant "scheduleVisitRepository\n:ScheduleVisitRepository" as ScheduleVisitRepository
+
+autonumber 3
+
+ -> ScheduleVisitRepository : createVisitRequest(date, start time, end time)
+autonumber 3.1
+activate ScheduleVisitRepository
+    group Create Visit Request
+
+          ScheduleVisitRepository --> VisitRequest** : createVisitRequest(name, phone number, date, start time, end time)
+                             activate VisitRequest
+
+                             VisitRequest --> ScheduleVisitRepository : VisitRequest
+                             deactivate VisitRequest
+
+                             ScheduleVisitRepository -> ScheduleVisitRepository : addVisitRequest(request)
+                             activate ScheduleVisitRepository
+
+                             ScheduleVisitRepository -> ScheduleVisitRepository : validateVisitRequest(request)
+                             activate ScheduleVisitRepository
+
+                             ScheduleVisitRepository --> ScheduleVisitRepository
+                             deactivate ScheduleVisitRepository
+
+                             ScheduleVisitRepository --> ScheduleVisitRepository
+                             deactivate ScheduleVisitRepository
+    end
+    autonumber 4
+    <-- ScheduleVisitRepository  : Visit Request
+deactivate ScheduleVisitRepository
+
+
+@enduml

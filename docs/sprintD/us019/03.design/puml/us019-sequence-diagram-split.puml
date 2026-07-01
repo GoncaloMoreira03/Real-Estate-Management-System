@@ -1,0 +1,45 @@
+@startuml
+autonumber
+actor "Network Manager" as NetworkManager
+
+activate NetworkManager
+
+participant ":DivideIntoSubsetsUI" as UI
+participant ":DivideIntoSubsetsController" as CTRL
+
+activate NetworkManager
+
+        NetworkManager -> UI : Ask to divide stores into two subsets
+        activate UI
+
+        UI --> NetworkManager : Request data (i.e. number of stores)
+        deactivate UI
+
+        NetworkManager -> UI : Type requested data
+        activate UI
+        UI --> CTRL** : create()
+
+              UI -> CTRL : getDeals()
+              activate CTRL
+                                  ref over CTRL
+                                    Get deals
+                                  end
+
+                                  CTRL --> UI : dealsList
+                                  deactivate CTRL
+
+
+
+        UI -> CTRL : generateSubsets(numberOfStores)
+        activate CTRL
+                            ref over CTRL
+                                Generate subsets
+                            end
+
+        CTRL --> UI : outputString
+        deactivate CTRL
+
+        UI --> NetworkManager : Display the two subsets, the difference between \nthem and the execution time
+        deactivate UI
+
+@enduml

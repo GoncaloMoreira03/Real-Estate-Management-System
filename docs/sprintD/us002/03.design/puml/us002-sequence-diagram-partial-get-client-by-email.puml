@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as Client
+
+autonumber 6
+                -> CTRL : getClientByEmail(emailAddress)
+autonumber 6.1
+                activate CTRL
+
+                group Get client by email
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+    CTRL -> PLAT : getClientRepository()
+    activate PLAT
+
+    PLAT --> CTRL : ClientRepository
+    deactivate PLAT
+
+                CTRL -> ClientRepository : getClientByEmail(ownersEmail)
+                activate ClientRepository
+
+                        loop For each authentication
+                        ClientRepository -> Client** : anyClientHasEmail(ownersEmail)
+                        activate Client
+
+                        Client --> ClientRepository : true/false
+                        deactivate Client
+                        end
+
+                ClientRepository --> CTRL : ownersEmail
+                deactivate CTRL
+
+                end
+autonumber 7
+
+                <-- CTRL : ownersEmail
+                deactivate ClientRepository
+
+@enduml

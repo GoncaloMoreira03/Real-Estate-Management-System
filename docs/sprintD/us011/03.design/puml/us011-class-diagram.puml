@@ -1,0 +1,147 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+
+class AdvertisementRepository {
+    - advertisements: List<Advertisement>
+}
+
+
+class Repositories {
+    -Repositories()
+    +getInstance() : Repositories
+    +getPurchaseOrderRepository()
+}
+
+class ManagePurchaseOrdersController {
+  +ManagePurchaseOrderController()
+  +getManagePurchaseOrderController()
+  +acceptPurchaseOrder(purchaseOrderDTO)
+  +declinePurchaseOrder(purchaseOrderDTO)
+  +getPendingPurchaseOffers(agent, propertyType)
+  +getLoggedAgent()
+}
+
+class OrderRepository {
+-purchaseOrders : List<PurchaseOrder>
+
++find(purchaseOrderDTO)
++listPendingPurchaseOrders(agent, propertyType)
++listPendingPurchaseOrdersByProperty(purchaseOrderDTO)
+}
+
+enum OrderStatus {
+    PENDING
+    ACCEPTED
+    REJECTED
+
+    -String value
+    -OrderStatus(value)
+    +getValue()
+}
+
+interface email {
++exportToFile()
+}
+
+class SendEmailAcceptingPurchaseOrder {
++exportToFile(purchaseOrderDTO)
+}
+
+class SendEmailDecliningPurchaseOrder {
++exportToFile(purchaseOrderList2DTO)
+}
+
+
+class PurchaseOrder {
+-orderAmount : Double
+-client : Client
+-String : orderStatus
+-advertisement : Advertisement
++acceptPurchaseOrder()
++declinePurchaseOrders(purchaseOrderList2DTO)
++declinePurchaseOrder(purchaseOrder)
++getOrderAmount()
++getAdvertisement()
++getClient()
+}
+
+class PurchaseOrderDTO {
+-orderAmount : Double
+-client : Client
+-String : orderStatus
+-advertisement : Advertisement
++acceptPurchaseOrder()
++declinePurchaseOrders(purchaseOrderList2DTO)
++declinePurchaseOrder(purchaseOrder)
++getOrderAmount()
++getAdvertisement()
++getClient()
+
+}
+
+class PurchaseOrderMapper {
++toDTO(poList)
+}
+
+class Advertisement {
+    - emailAddress: Client
+    - property: Property
+    - propertyType: String
+    - requestType: String
+    - date: String
+    - commission: Commission
+    + Advertisement(emailAddress, property, propertyType, requestType, date, commission)
+    + getClient()
+    + getProperty()
+    + getPropertyTypes()
+    + getRequestTypes()
+    + getDate()
+    + getCommission()
+}
+
+class ManagePurchaseOrdersUI {
+ }
+
+
+ManagePurchaseOrdersUI ..> ManagePurchaseOrdersController
+
+ManagePurchaseOrdersController .> Repositories : repositories
+ManagePurchaseOrdersController ..> Advertisement : advertisement
+ManagePurchaseOrdersController ..> PurchaseOrder : purchaseOrder
+ManagePurchaseOrdersController ..> OrderRepository : orderRepository
+ManagePurchaseOrdersController ..> AdvertisementRepository : advertisementRepository
+
+Repositories --> "1" OrderRepository
+Repositories --> "1" AdvertisementRepository
+Repositories --> Repositories : instance
+
+SendEmailAcceptingPurchaseOrder ..|> email
+SendEmailDecliningPurchaseOrder ..|> email
+
+OrderRepository --> "*" PurchaseOrder
+AdvertisementRepository --> "*" Advertisement
+
+PurchaseOrder "1*" ---> "1" Advertisement
+PurchaseOrder "1" -> "1" OrderStatus
+PurchaseOrder "1" -> "1" SendEmailAcceptingPurchaseOrder
+PurchaseOrder "1" -> "*" SendEmailDecliningPurchaseOrder
+
+PurchaseOrderMapper .> PurchaseOrder
+PurchaseOrderMapper .> PurchaseOrderDTO
+
+ManagePurchaseOrdersController .> PurchaseOrderDTO
+ManagePurchaseOrdersUI .> PurchaseOrder
+
+
+
+
+@enduml

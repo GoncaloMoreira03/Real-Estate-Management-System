@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as C
+
+autonumber 3
+
+ -> CTRL : sendMessageEmailToAgent(agentEmail, name, propertyID, phoneNumber, date, startTime, endTime)
+autonumber 3.1
+activate CTRL
+    group Get Current Client Phone Number
+          CTRL -> AdvertisementDto : getAgentEmail()
+                                 activate AdvertisementDto
+
+                                 AdvertisementDto --> CTRL : agentEmail
+                                 deactivate AdvertisementDto
+
+                                 CTRL -> AdvertisementRepository : sendEmailToAgent(agentEmail, message)
+                                 activate AdvertisementRepository
+
+                                 AdvertisementRepository --> Messages** : create()
+
+                                 AdvertisementRepository -> Messages : sendEmailToAgent(agentEmail, message)
+                                 activate Messages
+
+                                 Messages --> AdvertisementRepository : sendEmailToAgent
+                                 deactivate Messages
+
+                                 AdvertisementRepository --> CTRL : sendEmailToAgent
+                                 deactivate AdvertisementRepository
+    end
+    autonumber 4
+    <-- CTRL  : sendEmailToAgent
+deactivate CTRL
+
+
+@enduml

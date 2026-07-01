@@ -1,0 +1,124 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+title Domain Model US002
+
+class Agent {
+}
+
+class Client {
+}
+
+class Advertisement {
+    date
+    advertisementID
+}
+
+class House {
+    existenceBasement
+    existenceLoft
+    sunExposure
+}
+
+abstract class Residence {
+    numberBedrooms
+    numberBathrooms
+    numberParkingSpaces
+}
+
+class AvailableEquipment {
+    designation
+}
+
+note top of AvailableEquipment
+    available equipment
+    can be central heating
+    or air conditioning
+end note
+
+abstract class Property {
+    type
+    area
+    distanceFromCity
+    price
+    photographs
+}
+
+class Photograph {
+    URL
+}
+
+class PropertyType {
+    land
+    house
+    apartment
+}
+
+class Commission {
+}
+
+class CommissionType {
+    designation
+}
+
+note left of CommissionType
+    commission type
+    can be fixed ammount
+    or percentage
+end note
+
+abstract class Address {
+    zipCode
+    streetName
+    cityName
+    district
+}
+
+abstract class Person {
+    name
+    passportCardNumber
+    taxNumber
+    emailAddress
+    phoneNumber
+}
+
+abstract class Employee {
+}
+
+Advertisement "*" -- "1" Agent : publishes <
+Advertisement "1" -- "1" Commission : needs >
+
+Agent "1" -- "1" Commission : defines >
+CommissionType --|> Commission
+
+Property <|-- Residence
+Residence <|-- House
+Property "*" -- "1" Client : has a >
+Property "*" -- "1" Agent : has an >
+Property <|-- PropertyType
+Property "1"-- "1..*" Photograph : needs >
+Residence "1" -- "0..*" AvailableEquipment : has >
+
+Advertisement "1" - "1" Property: describes >
+
+Agent "1" - "1" Client: contacts <
+
+Person "1" - "1" Address : located at  >
+
+Address "1" -- "1 " Property : located at <
+
+Employee --|> Person
+Client --|> Person
+Employee <|-- Agent
+
+
+@enduml

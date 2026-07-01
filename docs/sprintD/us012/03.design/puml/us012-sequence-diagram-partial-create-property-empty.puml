@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "propertyRepository\n:PropertyRepository" as PropertyRepository
+participant "property\n:Property" as Property
+
+autonumber 5
+         -> CTRL : getPropertyEmpty()
+autonumber 5.1
+         activate CTRL
+
+                group Create property empty
+                                CTRL -> RepositorySingleton : getInstance()
+                                        activate RepositorySingleton
+
+                                        RepositorySingleton --> CTRL : repositories
+                                        deactivate RepositorySingleton
+
+                                        CTRL -> PLAT : getPropertyRepository()
+                                        activate PLAT
+
+                                        PLAT --> CTRL : PropertyRepository
+                                        deactivate PLAT
+
+                                        CTRL -> PropertyRepository : createPropertyEmpty()
+                                        activate PropertyRepository
+
+                                        PropertyRepository --> Property** : createPropertyEmpty()
+                                        activate Property
+
+                                        Property --> PropertyRepository : propertyEmpty
+                                        deactivate Property
+
+                                        PropertyRepository --> CTRL : propertyEmpty
+                                        deactivate PropertyRepository
+end
+
+
+
+autonumber 14
+
+@enduml

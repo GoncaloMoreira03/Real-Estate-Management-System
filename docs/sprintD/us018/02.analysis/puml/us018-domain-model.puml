@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+'left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+abstract class Property {
+     area
+     distanceFromCity
+}
+
+abstract class Residence {
+    numberBedrooms
+    numberBathrooms
+    numberParkingSpaces
+}
+
+class House {
+    existenceBasement
+    existenceLoft
+    sunExposure
+}
+
+class Advertisement {
+    advertisementID
+    salePrice
+    date
+}
+
+class Deal {
+    dateOfSale
+}
+
+class PurchaseOrder {
+    orderAmount
+}
+
+class StoreManager {
+
+}
+
+abstract class Person {
+     name
+     passportCardNumber
+     taxNumber
+     emailAddress
+     phoneNumber
+}
+
+abstract class Employee {
+
+}
+
+Employee <|-- StoreManager
+Person <|-- Employee
+Advertisement "1" - "1" Property: describes >
+Deal "1" -- "1" PurchaseOrder : becomes <
+PurchaseOrder "1" -- "1" Advertisement : describes >
+Property <|-- Residence
+Residence <|-- House
+StoreManager "1" -- "*" Deal : analyses >
+
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+hide methods
+hide circle
+left to right direction
+
+
+class NetworkManager extends Employee{
+
+}
+
+abstract class Employee {
+    assignedAgency
+    role
+}
+class Agent extends Employee{
+
+  }
+  abstract class Property {
+      type
+      area
+      price
+      photographs
+      distance
+  }
+  abstract class CommonCharacteristicsApartmentHouse {
+      numberBedrooms
+      numberBathrooms
+      numberParkingSpaces
+      availableEquipment
+  }
+
+  abstract class Address {
+      streetName
+      cityName
+      zipCode
+      district
+  }
+  abstract class CommonCharacteristicsPerson {
+       name
+       PassaportNumber
+       taxNumber
+       emailAddress
+       phoneNumber
+  }
+
+  class Store {
+      ID
+      designation
+      phoneNumber
+      emailAddress
+  }
+
+  class "StoreNetworkManager" as NetworkManager {
+
+  }
+
+NetworkManager "1 " ->  Store : manages a >
+
+Property  ->  Agent : has an >
+Property  ->  Address : located at >
+Property <|-- CommonCharacteristicsApartmentHouse
+Store  ->  Address : located at >
+Employee  -> Address : located at  >
+Agent  ->  Store : works in >
+CommonCharacteristicsPerson <|- Employee
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "storeRepository\n:StoreRepository" as StoreRepository
+participant "store\n:Store" as Store
+
+autonumber 5
+
+autonumber 5.1
+         activate CTRL
+                group Create store
+                                CTRL -> RepositorySingleton : getInstance()
+                                                 activate RepositorySingleton
+
+                                                 RepositorySingleton --> CTRL : repositories
+                                                 deactivate RepositorySingleton
+
+                                                 CTRL -> PLAT : getStoreRepository()
+                                                 activate PLAT
+
+                                                 PLAT --> CTRL : StoreRepository
+                                                 deactivate PLAT
+
+                                                 CTRL -> StoreRepository : createStore(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                                                 activate StoreRepository
+
+                                                 StoreRepository --> Store** : createStore(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                                                 activate Store
+
+                                                 Store --> StoreRepository : store
+                                                 deactivate Store
+
+                                                 StoreRepository --> CTRL : store
+                                                 deactivate StoreRepository
+end
+autonumber 14
+
+                                deactivate CTRL
+
+@enduml

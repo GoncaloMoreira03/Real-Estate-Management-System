@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant "advertisementRepository:\nAdvertisementRepository" as AdvertisementRepository
+participant "message\n:Message" as Messages
+
+autonumber 71
+-> AdvertisementRepository : sendSMSMessageToOwner(ownerPhone, agentPhone, ownerName, address date, agentName)
+autonumber 71.1
+activate AdvertisementRepository
+
+group Get User Name
+    AdvertisementRepository --> Messages** : create()
+
+    AdvertisementRepository -> Messages : sendSMSMessageToOwner(ownerPhone, agentPhone, ownerName, address, date, agentName)
+    activate Messages
+    Messages --> AdvertisementRepository : SMSMessage
+    deactivate Messages
+
+end
+autonumber 72
+    <-- AdvertisementRepository: SMSMessage
+deactivate AdvertisementRepository
+
+@enduml

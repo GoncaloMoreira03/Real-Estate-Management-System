@@ -1,0 +1,136 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+left to right direction
+
+
+class BookingListUI{
+}
+
+class BookingListController{
++ getScheduleVisitRepository() : ScheduleVisitRepository
++ getVisits() : ArrayList<VisitRequest>
++ getVisitsDTOs() : ArrayList<VisitRequestDTO>
++ showBookingRequests(ArrayList<VisitRequestDTO> list)
++ showFilteredBookingRequests(LocalDate beginDate, LocalDate endDate, ArrayList<VisitRequestDTO> list)
++ getCurrentAgent() : Employee
++ getSortingMethods() : SortingAlgorithm
+}
+
+class Repositories {
+    - instance: Repositories
+    - Repositories()
+    + getInstance() : Repositories
+    + getScheduleVisitRepository()
+}
+
+class ScheduleVisitRepository {
+    - visits: ArrayList<VisitRequest>
+    + getVisitsList() : ArrayList<VisitRequest>
+    + changeStatus(VisitRequest visitRequest)
+}
+
+class VisitRequest{
+    - advertisement : Advertisement
+    - date : LocalDate
+    - startTime : LocalTime
+    - endTime : LocalTime
+    - status : VisitRequestStatus
+    + getAdvertisement() : Advertisement
+    + getDate() : LocalDate
+    + getStartTime() : LocalTime
+    + getEndTime() : LocalTime
+    + getStatus() : VisitRequestStatus
+    + setStatus(status)
+    + isOverlapping(startTime, endTime) : boolean
+
+}
+
+class VisitRequestDTO{
+    - advertisement : AdvertisementDTO
+    - date : LocalDate
+    - startTime : LocalTime
+    - endTime : LocalTime
+    - status : VisitRequestStatus
+    + getAdvertisement() : AdvertisementDTO
+    + getDate() : LocalDate
+    + getStartTime() : LocalTime
+    + getEndTime() : LocalTime
+    + getStatus() : VisitRequestStatus
+    + setStatus(status)
+}
+
+class VisitRequestMapper{
+    + toDTO (VisitRequest visitRequest) : VisitRequestDTO
+    + toEntity (VisitRequestDTO visitRequestDTO) : VisitRequest
+}
+
+class Employee{
+    - name : String
+    - passportCardNumber : String
+    - taxNumber : String
+    - emailAddress : String
+    - phoneNumber : String
+    - organizationRole : OrganizationRole
+    - address : Address
+    - store : Store
+}
+
+class Client{
+    - name : String
+    - passportCardNumber : String
+    - taxNumber : String
+    - emailAddress : String
+    - phoneNumber: String
+    + Client(name,passportCardNumber,taxNumber,emailAddress,phoneNumber)
+    + anyOwnerHasEmail(emailAddress) : boolean
+}
+
+class ApplicationSession{
+    + getInstance()
+    + getCurrentSession()
+}
+
+interface SortingAlgorithm{
+    +sort(visitRequests)
+    +sortDTO(visitRequestsDTO)
+}
+
+class SortingAdapter{
+    +sort(visitRequests)
+    +sortDTO(visitRequestsDTO)
+}
+
+class BubbleSortAlgorithm{
+    +sortDTO(listVisits)
+    +sort(listVisits)
+}
+
+class GnomeSortAlgorithm{
+    +sortDTO(listVisits)
+    +sort(listVisits)
+}
+
+BookingListUI .> BookingListController
+BookingListController --> Repositories
+Repositories -> ScheduleVisitRepository
+BookingListController .> ApplicationSession
+BookingListController -> VisitRequest
+BookingListController .> VisitRequestDTO
+ScheduleVisitRepository -> VisitRequest
+BookingListController .> VisitRequestMapper
+VisitRequest -> Client : created by
+VisitRequest -> Employee : has associated an
+BookingListController -> SortingAlgorithm
+SortingAdapter .|> SortingAlgorithm
+SortingAdapter -> GnomeSortAlgorithm
+SortingAdapter -> BubbleSortAlgorithm
+
+
+@enduml

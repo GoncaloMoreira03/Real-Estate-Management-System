@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":AnalyseDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "statisticsRepository\n:StatisticsRepository" as StatisticsRepository
+participant "Statistics" as Statistics
+
+autonumber 29
+-> CTRL : calculateSimpleRegressionBathrooms(dealsList, confidenceLevel)
+autonumber 29.1
+activate CTRL
+
+group Calculate Simple Regression With Bathrooms
+                            CTRL -> RepositorySingleton : getInstance()
+                            activate RepositorySingleton
+
+                            RepositorySingleton --> CTRL: repositories
+                            deactivate RepositorySingleton
+
+                            CTRL -> PLAT : getStatisticsRepository()
+                            activate PLAT
+
+                            PLAT --> CTRL: statisticsRepository
+                            deactivate PLAT
+
+                CTRL -> StatisticsRepository : getSimpleRegressionBathrooms(dealsList, confidenceLevel)
+                activate StatisticsRepository
+                StatisticsRepository --> Statistics**: create()
+                activate Statistics
+                StatisticsRepository -> Statistics: calcSimpleRegressionBathrooms(dealsList, confidenceLevel)
+                Statistics --> StatisticsRepository: statistics
+                deactivate Statistics
+                StatisticsRepository --> CTRL: statistics
+                deactivate StatisticsRepository
+end
+autonumber 30
+    <-- CTRL: statistics
+deactivate CTRL
+
+@endumll

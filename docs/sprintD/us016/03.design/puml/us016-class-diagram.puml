@@ -1,0 +1,141 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+'skinparam linetype polyline
+skinparam linetype ortho
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+class Repositories {
+    -Repositories()
+    +getInstance() : Repositories
+    +getScheduleVisitRepository()
+}
+
+class ManageBookingRequestController {
+  +ManageBookingRequestController()
+  +getManageBookingRequestController()
+  +RespondVisitRequest(visitRequestDTO, typedResponse)
+
+}
+
+class ScheduleVisitRepository {
+-visits : List<VisitRequest>
++changeStatus(status)
+}
+
+enum VisitRequestStatus {
+    -PENDING
+    -RESPONDED
+}
+
+interface Email {
++sendEmail(typedResponse,  agentName, agentPhoneNumber, address)
+}
+
+class GmailService {
++sendEmail(typedResponse,  agentName, agentPhoneNumber, address)
+}
+
+class DEIsEmailService {
++sendEmail(typedResponse,  agentName, agentPhoneNumber, address)
+}
+
+class DEIsEmailAdapter {
+-DEIsEmailAdapter(deIsEmailService)
++sendEmail(typedResponse,  agentName, agentPhoneNumber, address)
+}
+
+class GmailAdapter {
+-EmailAdapter(gmailService)
++sendEmail(typedResponse,  agentName, agentPhoneNumber, address)
+}
+
+class ApplicationSession {
++ApplicationSession()
++getEmailService()
+}
+
+class VisitRequest {
+-advertisement :Advertisement;
+-date :LocalDate;
+-startTime: LocalTime;
+-endTime: LocalTime ;
+
++getAdvertisement()
++find(visitRequestDTO))
+}
+
+class Address{
+-district :String
+-cityName :String
+-zipCode :Int
+-streetName :String
+}
+
+class Property {
+double area, double distanceFromCity, String photograph, Address address
+-Double area
+-Double distanceFromCity
+-String photograph
+-Address address
++getAddress
+}
+
+class Advertisement {
+    - emailAddress: Client
+    - property: Property
+    - propertyType: String
+    - requestType: String
+    - date: String
+    - commission: Commission
+
+    + Advertisement(emailAddress, property, propertyType, requestType, date, commission)
+    + getProperty()
+
+}
+
+
+class BookingListUI {
+ }
+
+
+BookingListUI .> ManageBookingRequestController
+
+ManageBookingRequestController ..> Repositories : repositories
+ManageBookingRequestController .> Advertisement : advertisement
+ManageBookingRequestController .> VisitRequest : visitRequest
+ManageBookingRequestController .> ScheduleVisitRepository : scheduleVisitRepository
+ManageBookingRequestController .> ApplicationSession : applicationSession
+ManageBookingRequestController .> Address : address
+
+
+Repositories --> "1" ScheduleVisitRepository
+Repositories --> Repositories : instance
+
+ScheduleVisitRepository --> "*" VisitRequest
+
+VisitRequest "1" --> "1" Advertisement
+VisitRequest "1" --> "1" VisitRequestStatus
+
+Advertisement "1" --> "1" Property
+
+Property "1" --> "1" Address
+
+ApplicationSession --> Email
+
+
+Email <|. GmailAdapter
+Email <|.. DEIsEmailAdapter
+
+GmailAdapter --> GmailService
+DEIsEmailAdapter --> DEIsEmailService
+
+
+
+
+
+@enduml

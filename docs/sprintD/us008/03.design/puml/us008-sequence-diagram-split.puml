@@ -1,0 +1,133 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor Agent
+participant ":PublishRequestUI" as UI
+participant ":PublishRequestController" as CTRL
+participant "advertisementRequestDto" as AdvertisementRequestDto
+
+activate Agent
+
+        Agent -> UI : Ask to publish an announcement request
+
+        activate UI
+
+            UI --> CTRL** : create()
+
+                UI -> CTRL : getAdvertisementRequestsList()
+                activate CTRL
+
+                ref over CTRL
+                     Get Advertisement Requests List
+                end
+                    CTRL --> UI : advertisementRequestList
+                    deactivate CTRL
+
+
+            UI -> CTRL : getAdvertisementRequestsSortedByTheMostRecentToTheOldest\n(advertisementRequestListDto)
+            activate CTRL
+
+                ref over CTRL
+                     Get Advertisement Requests Sorted
+                end
+            CTRL --> UI : advertisementRequestsSortedByTheMostRecentToTheOldest
+            deactivate CTRL
+
+            UI --> Agent : Show the list of property announcement requests and ask to select one
+        deactivate UI
+
+        Agent -> UI : Select a request
+        activate UI
+
+        UI --> Agent : Show the information it contains, show acceptence \noptions (i.e. accept or decline) and ask to select one
+        deactivate UI
+
+        Agent -> UI : Select type of acceptence
+        activate UI
+
+        alt Acceptance type is accept
+
+        UI --> Agent : Show type of commission options \n(i.e. fixed ammount or percentage) and ask to select one
+        deactivate UI
+
+        Agent -> UI : Select type of commission
+        activate UI
+
+            alt Commission type is fixed ammount
+                        UI --> Agent : Request data (i.e. fixed ammount)
+                        deactivate UI
+
+                        Agent -> UI : Type requested data
+                        activate UI
+
+                        else Commission type is percentage
+                            UI --> Agent : Request data (i.e. percentage)
+                            deactivate UI
+
+                            Agent -> UI : Type requested data
+                            activate UI
+            end
+
+        UI --> Agent : Request data (i.e. date)
+        deactivate UI
+
+        Agent -> UI : Type requested data
+        activate UI
+
+        UI --> Agent : Show data and ask for confirmation to publish the announcement
+        deactivate UI
+
+        Agent -> UI : Sumbit
+        activate UI
+
+                    UI -> CTRL : createAdvertisementFromRequest (advertisementRequest, date, commission, salePrice)
+                    activate CTRL
+                    CTRL -> AdvertisementRequestDto: setStatusToAccepted
+                    activate AdvertisementRequestDto
+                    deactivate AdvertisementRequestDto
+                ref over CTRL
+                     Create Advertisement From Request
+                end
+                       CTRL --> UI : advertisement
+                        deactivate CTRL
+
+            else Acceptance type is decline
+                        UI -> CTRL: declineRequest(advertisementRequestDto)
+                        activate CTRL
+
+                        CTRL -> AdvertisementRequestDto: setStatusToDeclined
+                        activate AdvertisementRequestDto
+                        deactivate CTRL
+                        deactivate AdvertisementRequestDto
+
+                UI --> Agent : Request data (i.e. message)
+                deactivate UI
+
+                Agent -> UI : Type requested data
+                activate UI
+
+                UI -> CTRL: sendEmailToClient(clientEmail, message)
+                activate CTRL
+                 ref over CTRL
+                      Send Email To Client
+                 end
+    CTRL -->  UI : sendEmailToClient
+    deactivate CTRL
+
+                UI --> Agent : Ask for confirmation to decline the request
+                deactivate UI
+
+                Agent -> UI : Submit
+                activate UI
+        end
+
+    UI --> Agent : Display operation success
+    deactivate UI
+
+deactivate Agent
+@enduml

@@ -1,0 +1,521 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor Agent
+participant ":PublishUI" as UI
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "authenticationRepository\n:AuthenticationRepository" as AuthenticationRepository
+participant "authFacade\n:AuthFacade" as AuthFacade
+participant "employeeRepository\n:EmployeeRepository" as EmployeeRepository
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "addressRepository:\nAddressRepository" as AddressRepository
+participant "client\n:Client" as Client
+participant "propertyType\n:PropertyType" as PropertyType
+participant "address\n:Address" as Address
+participant "propertyRepository\n:PropertyRepository" as PropertyRepository
+participant "property\n:Property" as Property
+participant "residence\n:Residence" as Residence
+participant "house\n:House" as House
+participant "commissionType\n:CommissionType" as CommissionType
+participant "advertisementRepository:\nAdvertisementRepository" as AdvertisementRepository
+participant "advertisement\n:Advertisement" as Advertisement
+participant "message\n:Message" as Messages
+
+activate Agent
+
+        Agent -> UI : Ask to publish a sale announcement
+        activate UI
+
+            UI -> CTRL** : create
+
+    UI --> Agent : Requested data (i.e. owner's email address)
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+            UI -> CTRL: getClientByEmail(ownersEmail)
+            activate CTRL
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+    CTRL -> PLAT : getClientRepository()
+    activate PLAT
+
+    PLAT --> CTRL : ClientRepository
+    deactivate PLAT
+
+                CTRL -> ClientRepository : getClientByEmail(ownersEmail)
+                activate ClientRepository
+
+                        loop For each authentication
+                        ClientRepository -> Client** : anyClientHasEmail(ownersEmail)
+                        activate Client
+
+                        Client --> ClientRepository : true/false
+                        deactivate Client
+                        end
+
+                ClientRepository --> CTRL : ownersEmail
+                deactivate ClientRepository
+            CTRL --> UI : ownersEmail
+            deactivate CTRL
+
+
+    UI --> Agent : Request data (i.e. requested price (USD))
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI --> Agent : Show type of property list (i.e. house, apartment or land) and ask to select one
+    deactivate UI
+
+    Agent -> UI : Select type of property
+    activate UI
+
+        UI -> CTRL : setPropertyType(propertyType)
+        activate CTRL
+
+        CTRL -> PropertyType : setPropertyType(propertyType)
+        activate PropertyType
+        deactivate CTRL
+        deactivate PropertyType
+
+    UI --> Agent : Request data (i.e. area (square feet), distance from the city centre and price)
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI --> Agent : Request data (i.e. address (i.e. streetName, cityName, zipCode, district))
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI -> CTRL : createAddress(streetName, cityName, zipCode, district)
+                activate CTRL
+
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getAddressRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: addressRepository
+                    deactivate PLAT
+
+                CTRL -> AddressRepository : createAddress(streetName, cityName, zipCode, district)
+
+                activate AddressRepository
+
+
+                AddressRepository --> Address** : createAddress(streetName, cityName, zipCode, district)
+                activate Address
+
+
+                Address --> AddressRepository : address
+                deactivate Address
+
+                AddressRepository -> AddressRepository : addAddress(address)
+                activate AddressRepository
+
+                AddressRepository --> AddressRepository
+                deactivate AddressRepository
+
+                AddressRepository --> CTRL : address
+                deactivate AddressRepository
+
+                CTRL --> UI : address
+                deactivate CTRL
+
+
+    loop For at least one photograph
+        UI --> Agent : Request data (i.e. URI)
+        deactivate UI
+
+        Agent -> UI : Type requested data
+        activate UI
+
+              UI -> CTRL : createPhotographList(URI)
+              activate CTRL
+
+              CTRL -> PropertyRepository : createPhotographList(URI)
+              deactivate CTRL
+
+              activate PropertyRepository
+              loop While verification == true
+                   PropertyRepository -> PropertyRepository : addPhotograph(photograph)
+              end
+
+              deactivate PropertyRepository
+    end
+
+    UI -> CTRL : createProperty (area, distanceFromCity, photograph, address, price)
+        activate CTRL
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getPropertyRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: propertyRepository
+                    deactivate PLAT
+
+            CTRL -> PropertyRepository : createProperty(area, distanceFromCity, photograph, address, price)
+            activate PropertyRepository
+
+            PropertyRepository --> Property** : createProperty(area, distanceFromCity, photograph, address, price)
+            activate Property
+
+            Property --> PropertyRepository : property
+            deactivate Property
+
+            PropertyRepository -> PropertyRepository : addProperty (property)
+            activate PropertyRepository
+
+            PropertyRepository -> PropertyRepository : validateProperty (property)
+            activate PropertyRepository
+
+            PropertyRepository --> PropertyRepository
+            deactivate PropertyRepository
+
+            PropertyRepository --> PropertyRepository
+            deactivate PropertyRepository
+
+            PropertyRepository --> CTRL : property
+
+            deactivate PropertyRepository
+
+            CTRL --> UI : property
+            deactivate CTRL
+
+    alt Property is Apartment/House
+        UI --> Agent : Request data (i.e. number of bedrooms and parking spaces)
+        deactivate UI
+
+        Agent -> UI: Type requested data
+        activate UI
+
+        opt If intended to indicate
+            UI --> Agent : Request data (i.e. number of bathrooms)
+            deactivate UI
+
+            Agent -> UI: Type requested data
+            activate UI
+        end
+
+        opt If intended to indicate
+                UI --> Agent : Request data (i.e. available equipment (i.e. central heating and air conditioning))
+                deactivate UI
+
+                Agent -> UI: Type request data
+                activate UI
+        end
+
+        UI -> CTRL : createResidence (area, distanceFromCity, price, photograph, address, \nnumberBedrooms, numberBathrooms, numberParkingSpaces, availableEquipment)
+                activate CTRL
+
+                    CTRL -> PropertyRepository : createResidence(area, distanceFromCity, price, photograph, address, \nnumberBedrooms, numberBathrooms, numberParkingSpaces, availableEquipment)
+                    activate PropertyRepository
+
+                    PropertyRepository --> Residence** : createResidence(area, distanceFromCity, price, photograph, address, \nnumberBedrooms, numberBathrooms, numberParkingSpaces, availableEquipment)
+                    activate Residence
+
+                    Residence --> PropertyRepository : residence
+                    deactivate Residence
+
+                    PropertyRepository -> PropertyRepository : addResidence (residence)
+                    activate PropertyRepository
+
+                    PropertyRepository -> PropertyRepository : validateResidence (residence)
+                    activate PropertyRepository
+
+                    PropertyRepository --> PropertyRepository
+                    deactivate PropertyRepository
+
+                    PropertyRepository --> PropertyRepository
+                    deactivate PropertyRepository
+
+                    PropertyRepository --> CTRL : residence
+
+                    deactivate PropertyRepository
+
+                    CTRL --> UI : residence
+                    deactivate CTRL
+
+        alt Property is House
+             UI --> Agent : Show basement options (i.e. yes or no) and ask to select one
+             deactivate UI
+
+             Agent -> UI : Select option
+             activate UI
+
+             UI --> Agent : Show loft options (i.e. yes or no) and ask to select one
+             deactivate UI
+
+             Agent -> UI : Select option
+             activate UI
+
+            opt If intended to indicate
+                UI --> Agent : Show sun exposure list (i.e. north, south, east or west) and ask to select one
+                deactivate UI
+
+                Agent -> UI : Select option
+                activate UI
+            end
+                    UI -> CTRL : createHouse (area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+                            activate CTRL
+
+                                CTRL -> PropertyRepository : createHouse(area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+                                activate PropertyRepository
+
+                                PropertyRepository --> House** : createHouse(area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+                                activate House
+
+                                House --> PropertyRepository : house
+                                deactivate House
+
+                                PropertyRepository -> PropertyRepository : addHouse (house)
+                                activate PropertyRepository
+
+                                PropertyRepository -> PropertyRepository : validateHouse (house)
+                                activate PropertyRepository
+
+                                PropertyRepository --> PropertyRepository
+                                deactivate PropertyRepository
+
+                                PropertyRepository --> PropertyRepository
+                                deactivate PropertyRepository
+
+                                PropertyRepository --> CTRL : house
+
+                                deactivate PropertyRepository
+
+                                CTRL --> UI : house
+                                deactivate CTRL
+        end
+    end
+
+        UI --> Agent : Show type of commission options (i.e. fixed ammount or percentage) and ask to select one
+        deactivate UI
+
+        Agent -> UI : Select type of commission
+        activate UI
+
+        alt Commission type is fixed ammount
+            UI --> Agent : Request data (i.e. fixed ammount)
+            deactivate UI
+
+            Agent -> UI : Type requested data
+            activate UI
+
+            else Commission Type is percentage
+                UI --> Agent : Request data (i.e. percentage)
+                deactivate UI
+
+                Agent -> UI : Type requested data
+                activate UI
+        end
+
+    UI --> Agent : Request data (i.e. date)
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI --> Agent : Show data and ask for confirmation to publish the advertisement
+    deactivate UI
+
+    Agent -> UI : Submit
+    activate UI
+
+    UI -> CTRL : createAdvertisement (emailAddress, property, propertyType, requestType, date, commission)
+    activate CTRL
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getAdvertisementRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: advertisementRepository
+                    deactivate PLAT
+
+       CTRL -> AdvertisementRepository : createAdvertisement(emailAddress, property, propertyType, requestType, date, commission)
+       activate AdvertisementRepository
+
+       AdvertisementRepository --> Advertisement** : createAdvertisement(emailAddress, property, propertyType, requestType, date, commission)
+       activate Advertisement
+
+       Advertisement --> AdvertisementRepository: advertisement
+        deactivate Advertisement
+
+       AdvertisementRepository -> AdvertisementRepository : addAdvertisement(advertisement)
+       activate AdvertisementRepository
+
+       AdvertisementRepository -> AdvertisementRepository : validateAdvertisement(advertisement)
+       activate AdvertisementRepository
+
+       AdvertisementRepository --> AdvertisementRepository
+       deactivate AdvertisementRepository
+
+       AdvertisementRepository --> AdvertisementRepository
+       deactivate AdvertisementRepository
+
+       AdvertisementRepository --> CTRL : Advertisement
+       deactivate AdvertisementRepository
+
+       CTRL --> UI : advertisement
+        deactivate CTRL
+
+    UI -> CTRL : sendSMSMessageToOwner (ownersPhoneNumber, \nuserPhoneNumber, ownersName, address, date, userName)
+    activate CTRL
+
+    CTRL -> CTRL : getCurrentUserEmail()
+    activate CTRL
+
+    CTRL -> RepositorySingleton : getInstance()
+    activate RepositorySingleton
+
+    RepositorySingleton --> CTRL: repositories
+    deactivate RepositorySingleton
+
+    CTRL -> PLAT : getAuthenticationRepository()
+    activate PLAT
+
+    PLAT --> CTRL: AuthenticationRepository
+    deactivate PLAT
+
+    CTRL -> AuthenticationRepository : getCurrentUserSession()
+    activate AuthenticationRepository
+
+    AuthenticationRepository -> AuthFacade** : getCurrentUserSession()
+    activate AuthFacade
+
+    AuthFacade --> AuthenticationRepository : userSession
+    deactivate AuthFacade
+
+    AuthenticationRepository --> CTRL : userSession
+    deactivate AuthenticationRepository
+
+    CTRL -->  CTRL : userEmail
+    deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getCurrentUserName()
+    activate CTRL
+
+    CTRL -> RepositorySingleton : getInstance()
+    activate RepositorySingleton
+
+    RepositorySingleton --> CTRL: repositories
+    deactivate RepositorySingleton
+
+    CTRL -> PLAT : getEmployeeRepository()
+    activate PLAT
+
+    PLAT --> CTRL : EmployeeRepository
+    deactivate PLAT
+
+    CTRL -> EmployeeRepository : getUserByEmail(userEmail)
+    activate EmployeeRepository
+
+    EmployeeRepository --> CTRL : employee
+    deactivate EmployeeRepository
+
+    CTRL --> CTRL : userName
+        deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getCurrentUserPhoneNumber()
+        activate CTRL
+
+    CTRL -> EmployeeRepository : getUserByEmail(userEmail)
+    activate EmployeeRepository
+
+    EmployeeRepository --> CTRL : employee
+    deactivate EmployeeRepository
+
+    CTRL --> CTRL : userPhoneNumber
+    deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getOwnersName(ownersEmail)
+    activate CTRL
+
+    CTRL -> ClientRepository : getClientByEmail(ownersEmail)
+    activate ClientRepository
+
+    ClientRepository -> Client : getClientByEmail(ownersEmail)
+    activate Client
+
+    Client --> ClientRepository : client
+    deactivate Client
+
+    ClientRepository --> CTRL : client
+    deactivate ClientRepository
+
+    CTRL -->  CTRL : ownersName
+    deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getOwnersPhoneNumber(ownersEmail)
+    activate CTRL
+
+
+
+    CTRL -> ClientRepository : getClientByEmail(ownersEmail)
+    activate ClientRepository
+
+    ClientRepository -> Client : getClientByEmail(ownersEmail)
+    activate Client
+
+    Client --> ClientRepository : client
+    deactivate Client
+
+    ClientRepository --> CTRL : client
+    deactivate ClientRepository
+
+    CTRL -->  CTRL : ownersPhoneNumber
+    deactivate CTRL
+
+    CTRL -> AdvertisementRepository : sendSMSMessageToOwner(ownerPhone, agentPhone, ownerName, address date, agentName)
+    activate AdvertisementRepository
+
+    AdvertisementRepository --> Messages** : create()
+
+    AdvertisementRepository -> Messages : sendSMSMessageToOwner(ownerPhone, agentPhone, ownerName, address, date, agentName)
+    activate Messages
+    Messages --> AdvertisementRepository : SMSMessage
+    deactivate Messages
+
+    AdvertisementRepository --> CTRL : SMSMessage
+    deactivate AdvertisementRepository
+
+    CTRL -->  UI : SMSMessage
+    deactivate CTRL
+
+    UI --> Agent : Display operation success
+    deactivate UI
+deactivate Agent
+
+@enduml

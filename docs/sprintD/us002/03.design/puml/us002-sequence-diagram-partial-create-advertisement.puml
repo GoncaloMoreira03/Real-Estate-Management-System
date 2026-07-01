@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRepository:\nAdvertisementRepository" as AdvertisementRepository
+participant "advertisement\n:Advertisement" as Advertisement
+
+autonumber 20
+   -> CTRL : createAdvertisement(emailAddress, property, propertyType, requestType, date, commission)
+autonumber 20.1
+                activate CTRL
+
+                group Create advertisement
+
+                   CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getAdvertisementRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: advertisementRepository
+                    deactivate PLAT
+
+       CTRL -> AdvertisementRepository : createAdvertisement(emailAddress, property, propertyType, requestType, date, commission)
+       activate AdvertisementRepository
+
+       AdvertisementRepository --> Advertisement** : createAdvertisement(emailAddress, property, propertyType, requestType, date, commission)
+       activate Advertisement
+
+       Advertisement --> AdvertisementRepository: advertisement
+        deactivate Advertisement
+
+       AdvertisementRepository -> AdvertisementRepository : addAdvertisement(advertisement)
+       activate AdvertisementRepository
+
+       AdvertisementRepository -> AdvertisementRepository : validateAdvertisement(advertisement)
+       activate AdvertisementRepository
+
+       AdvertisementRepository --> AdvertisementRepository
+       deactivate AdvertisementRepository
+
+       AdvertisementRepository --> AdvertisementRepository
+       deactivate AdvertisementRepository
+
+       AdvertisementRepository --> CTRL : Advertisement
+       deactivate AdvertisementRepository
+
+                end
+autonumber 21
+
+                <-- CTRL : advertisement
+                deactivate CTRL
+
+@enduml

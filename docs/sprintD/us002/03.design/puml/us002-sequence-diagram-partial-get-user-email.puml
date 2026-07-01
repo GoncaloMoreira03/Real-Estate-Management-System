@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "authenticationRepository\n:AuthenticationRepository" as AuthenticationRepository
+participant "authFacade\n:AuthFacade" as AuthFacade
+
+autonumber 69
+-> CTRL : getCurrentUserEmail()
+autonumber 69.1
+activate CTRL
+
+group Get User Email
+    CTRL -> RepositorySingleton : getInstance()
+    activate RepositorySingleton
+
+    RepositorySingleton --> CTRL: repositories
+    deactivate RepositorySingleton
+
+    CTRL -> PLAT : getAuthenticationRepository()
+    activate PLAT
+
+    PLAT --> CTRL: AuthenticationRepository
+    deactivate PLAT
+
+    CTRL -> AuthenticationRepository : getCurrentUserSession()
+    activate AuthenticationRepository
+
+    AuthenticationRepository -> AuthFacade : getCurrentUserSession()
+    activate AuthFacade
+
+    AuthFacade --> AuthenticationRepository : userSession
+    deactivate AuthFacade
+
+    AuthenticationRepository --> CTRL : userSession
+    deactivate AuthenticationRepository
+end
+autonumber 70
+    <-- CTRL: userEmail
+deactivate CTRL
+
+@enduml

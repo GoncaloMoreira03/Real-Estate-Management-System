@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "propertyRepository\n:PropertyRepository" as PropertyRepository
+participant "property\n:Property" as Property
+
+autonumber 29
+            -> CTRL : createProperty(area, distanceFromCity, photograph, address, price)
+autonumber 29.1
+            activate CTRL
+
+            group Create property
+                   CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getPropertyRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: propertyRepository
+                    deactivate PLAT
+
+       CTRL -> PropertyRepository : createHouse(area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+       activate PropertyRepository
+
+            PropertyRepository --> Property : createProperty(area, distanceFromCity, photograph, address, price)
+            activate Property
+
+            Property --> PropertyRepository : property
+            deactivate Property
+
+            PropertyRepository -> PropertyRepository : addProperty (property)
+            activate PropertyRepository
+
+            PropertyRepository -> PropertyRepository : validateProperty (property)
+            activate PropertyRepository
+
+            PropertyRepository --> PropertyRepository
+            deactivate PropertyRepository
+
+            PropertyRepository --> PropertyRepository
+            deactivate PropertyRepository
+                                            PropertyRepository --> CTRL: property
+                                            deactivate PropertyRepository
+            end
+autonumber 30
+            <-- CTRL : property
+
+            deactivate PropertyRepository
+
+@enduml

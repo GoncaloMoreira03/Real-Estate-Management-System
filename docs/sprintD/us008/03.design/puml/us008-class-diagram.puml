@@ -1,0 +1,154 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+class AdvertisementRepository {
+    - advertisements: List<Advertisement>
+    - messages: Messages
+    + getAdvertisements()
+    + validateAdvertisement(advertisement)
+    + addAdvertisement(advertisement)
+    + createAdvertisementFromRequest(advertisementRequest, commission, date)
+    + sendMessageEmailToClient(clientEmail, message)
+}
+
+class AdvertisementRequestRepository {
+    - advertisementRequests: List<AdvertisementRequest>
+    - sorting = Sorting
+    + getAdvertisementRequests()
+    + validateAdvertisementRequest(advertisementRequest)
+    + addAdvertisementRequest(advertisementRequest)
+    + createRequest(emailAddress, store, agent, property, propertyType, requestType)
+    + listPendingAdvertisementRequests()
+    + getAdvertisementRequestsDTOs()
+    + getAdvertisementRequestsSortedFromTheMostRecentToTheOldest(advertisementRequestList)
+}
+
+class Advertisement {
+    - emailAdress: Client
+    - date: String
+    - commission: Commission
+    - advertisementRequest: AdvertisementRequest
+    + Advertisement(advertisementRequest, commission, date)
+    + getClient()
+    + getDate()
+    + getCommission()
+    + getAdvertisementRequest()
+}
+
+class AdvertisementRequest{
+    - emailAddress: String
+    - store: Store
+    - agent: Employee
+    - property: Property
+    - propertyType: PropertyType
+    - requestType: RequestType
+    - requestedPrice: double
+    - date: String
+    - requestStatus: RequestStatus
+    + AdvertisementRequest(emailAddress,store, agent, \nproperty, propertyType, requestType, requestedPrice, date)
+    + getEmailAddress()
+    + getProperty()
+    + getStore()
+    + getAgent()
+    + getProperty()
+    + getPropertyType()
+    + getRequestType()
+    + getRequestedPrice()
+    + getDate()
+    + setStatusToAccepted()
+    + setStatusToDecline()
+}
+
+class Repositories {
+    - Repositories()
+    + getInstance() : Repositories
+    + getAdvertisementRequestRepository()
+    + getAdvertisementRepository()
+}
+
+class PublishRequestController {
+    + PublishController()
+    + getAdvertisementRepository()
+    + getAdvertisementRequestRepository()
+    + getAdvertisementRequestsDTOs()
+    + getAdvertisementRequestsSortedFromTheMostRecentToTheOldest(advertisementRequestList)
+    + showAdvertisementRequestsByOrder(advertisementRequestList)
+    + createAdvertisementFromRequest(advertisementRequestDTO, salePrice, date, commission)
+    + declineRequest(advertisementRequestDTO)
+    + sendMessageEmailToClient(clientEmail, message)
+}
+
+class AdvertisementRequestMapper {
+    + toDTO(advertisementRequest)
+}
+
+class AdvertisementRequestDTO {
+    - emailAddress: String
+    - store: Store
+    - agent: Employee
+    - property: Property
+    - propertyType: PropertyType
+    - requestType: RequestType
+    - requestedPrice: double
+    - date: String
+    - requestStatus: RequestStatus
+    + AdvertisementRequest(emailAddress,store, agent, \nproperty, propertyType, requestType, requestedPrice, date)
+    + getEmailAddress()
+    + getProperty()
+    + getStore()
+    + getAgent()
+    + getProperty()
+    + getPropertyType()
+    + getRequestType()
+    + getRequestedPrice()
+    + getDate()
+    + setStatusToAccepted()
+    + setStatusToDecline()
+}
+
+class Sorting {
+    + getAdvertisementRequestsSortedFromTheMostRecentToTheOldest\n(advertisementRequestList)
+}
+
+class Messages {
+    + sendMessageEmailToClient(clientEmail, message)
+}
+
+class PublishRequestUI {
+}
+
+Repositories -> Repositories : instance
+
+PublishRequestUI .> PublishRequestController
+PublishRequestUI .> AdvertisementRequestDTO
+
+PublishRequestController .> Repositories : repositories
+
+Repositories --> "1" AdvertisementRepository
+Repositories --> "1" AdvertisementRequestRepository
+
+AdvertisementRepository --> "*" Advertisement: advertisement
+AdvertisementRepository --> Messages: messages
+AdvertisementRequestRepository --> "*" AdvertisementRequest: advertisementRequest
+AdvertisementRequestRepository --> Sorting : sorting
+
+PublishRequestController .> AdvertisementRepository : advertisementRepository
+PublishRequestController .> AdvertisementRequestRepository : advertisementRequestRepository
+PublishRequestController ..> Advertisement : advertisement
+PublishRequestController ..> AdvertisementRequestMapper
+PublishRequestController ..> AdvertisementRequestDTO
+
+AdvertisementRequestMapper ..> AdvertisementRequestDTO
+AdvertisementRequestMapper ..> AdvertisementRequest
+
+AdvertisementRequest <-- Advertisement : contains
+
+@enduml

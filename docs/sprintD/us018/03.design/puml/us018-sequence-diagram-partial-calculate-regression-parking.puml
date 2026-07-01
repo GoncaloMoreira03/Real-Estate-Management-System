@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":AnalyseDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "statisticsRepository\n:StatisticsRepository" as StatisticsRepository
+participant "Statistics" as Statistics
+
+autonumber 31
+-> CTRL : calculateSimpleRegressionParkingSpaces(dealsList, confidenceLevel)
+autonumber 31.1
+activate CTRL
+
+group Calculate Simple Regression With Parking
+                            CTRL -> RepositorySingleton : getInstance()
+                            activate RepositorySingleton
+
+                            RepositorySingleton --> CTRL: repositories
+                            deactivate RepositorySingleton
+
+                            CTRL -> PLAT : getStatisticsRepository()
+                            activate PLAT
+
+                            PLAT --> CTRL: statisticsRepository
+                            deactivate PLAT
+
+                CTRL -> StatisticsRepository : getSimpleRegressionParkingSpaces(dealsList, confidenceLevel)
+                activate StatisticsRepository
+                StatisticsRepository --> Statistics**: create()
+                activate Statistics
+                StatisticsRepository -> Statistics: calcSimpleRegressionParkingSpaces(dealsList, confidenceLevel)
+                Statistics --> StatisticsRepository: statistics
+                deactivate Statistics
+                StatisticsRepository --> CTRL: statistics
+                deactivate StatisticsRepository
+end
+autonumber 32
+    <-- CTRL: statistics
+deactivate CTRL
+
+@endumll

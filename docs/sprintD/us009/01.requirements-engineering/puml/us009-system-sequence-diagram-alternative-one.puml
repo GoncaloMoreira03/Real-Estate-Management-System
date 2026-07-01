@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US009
+
+autonumber
+
+actor "Client" as Client
+participant ":System" as System
+
+activate Client
+    loop While verification = yes
+        Client -> System : Want to leave a message to the agent to schedule a visit to a property
+        activate System
+
+            System --> Client : Show the advertisements list and ask to select one
+            deactivate System
+
+            Client -> System : Select the advertisement
+            activate System
+
+            System --> Client : Request data (i.e. date and time (i.e. start time and end time))
+            deactivate System
+
+            Client -> System : Type requested data
+            activate System
+
+            System --> Client : Show data and ask for confirmation
+            deactivate System
+
+            Client -> System : Submit
+            activate System
+
+        System --> Client : Display operation success
+        deactivate System
+    end
+
+@enduml

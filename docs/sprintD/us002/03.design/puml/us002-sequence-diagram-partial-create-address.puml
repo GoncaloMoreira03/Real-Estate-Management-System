@@ -1,0 +1,57 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "addressRepository:\nAddressRepository" as AddressRepository
+participant "address\n:Address" as Address
+
+autonumber 20
+   -> CTRL : createAddress(streetName, cityName, zipCode, district)
+autonumber 20.1
+                activate CTRL
+
+                group Create address
+
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getAddressRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: addressRepository
+                    deactivate PLAT
+
+                CTRL -> AddressRepository : createAddress(streetName, cityName, zipCode, district)
+
+                activate AddressRepository
+
+
+                AddressRepository --> Address** : createAddress(streetName, cityName, zipCode, district)
+                activate Address
+
+
+                Address --> AddressRepository : address
+                deactivate Address
+
+                AddressRepository -> AddressRepository : addAddress(address)
+                activate AddressRepository
+
+                AddressRepository --> AddressRepository
+                deactivate AddressRepository
+
+                AddressRepository --> CTRL : address
+                deactivate AddressRepository
+                end
+autonumber 21
+
+                <-- CTRL : address
+                deactivate CTRL
+
+@enduml

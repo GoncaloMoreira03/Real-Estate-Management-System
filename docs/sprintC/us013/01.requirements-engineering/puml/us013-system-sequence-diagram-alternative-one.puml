@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US013
+
+autonumber
+
+actor "Network Manager" as NetworkManager
+participant ":System" as System
+
+activate NetworkManager
+
+   NetworkManager -> System : Ask to list all employees working in every store of the network
+    activate System
+
+        System --> NetworkManager :Shows the stores and employees by order
+    deactivate System
+
+
+
+
+@enduml

@@ -1,0 +1,291 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor Agent
+participant ":PublishUI" as UI
+participant ":PublishController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRepository:\nAdvertisementRepository" as AdvertisementRepository
+
+
+activate Agent
+
+        Agent -> UI : Ask to publish a sale announcement
+
+        activate UI
+
+            UI -> CTRL** : create
+
+    UI --> Agent : Requested data (i.e. owner's email address)
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+            UI -> CTRL: getClientByEmail(emailAddress)
+            activate CTRL
+
+                ref over CTRL
+                       Get client by email
+                end
+
+            CTRL --> UI : emailAddress
+            deactivate CTRL
+
+
+    UI --> Agent : Request data (i.e. requested price (USD))
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI --> Agent : Show type of property list (i.e. house, apartment or land) and ask to select one
+    deactivate UI
+
+    Agent -> UI : Select type of property
+    activate UI
+
+    UI --> Agent : Request data (i.e. area (m2), distance from the city centre and price)
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI --> Agent : Request data (i.e. address (i.e. streetName, cityName, zipCode, district))
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI -> CTRL : createAddress(streetName, cityName, zipCode, district)
+                activate CTRL
+
+                ref over CTRL
+                     Create address
+                end
+
+                CTRL --> UI : address
+                deactivate CTRL
+
+
+    loop For at least one photograph
+        UI --> Agent : Request data (i.e. URI)
+        deactivate UI
+
+        Agent -> UI : Type requested data
+        activate UI
+
+              UI -> CTRL : createPhotographList(URI)
+              activate CTRL
+
+              CTRL -> PropertyRepository : createPhotographList(URI)
+              deactivate CTRL
+
+              activate PropertyRepository
+              loop While verification == true
+                   PropertyRepository -> PropertyRepository : addPhotograph(photograph)
+              end
+
+              deactivate PropertyRepository
+    end
+
+    UI -> CTRL : createProperty (area, distanceFromCity, photograph, address, price)
+        activate CTRL
+
+            ref over CTRL
+                 Create property
+            end
+
+            CTRL --> UI : property
+            deactivate CTRL
+
+    alt Property is Apartment/House
+        UI --> Agent : Request data (i.e. number of bedrooms and parking spaces)
+        deactivate UI
+
+        Agent -> UI: Type requested data
+        activate UI
+
+        opt If intended to indicate
+            UI --> Agent : Request data (i.e. number of bathrooms)
+            deactivate UI
+
+            Agent -> UI: Type requested data
+            activate UI
+        end
+
+        opt If intended to indicate
+                UI --> Agent : Request data (i.e. available equipment (i.e. central heating and air conditioning))
+                deactivate UI
+
+                Agent -> UI: Type request data
+                activate UI
+        end
+
+        UI -> CTRL : createResidence (area, distanceFromCity, price, photograph, address, \nnumberBedrooms, numberBathrooms, numberParkingSpaces, availableEquipment)
+                activate CTRL
+
+                    ref over CTRL
+                        Create residence
+                    end
+
+                    CTRL --> UI : residence
+                    deactivate CTRL
+
+        alt Property is House
+             UI --> Agent : Show basement options (i.e. yes or no) and ask to select one
+             deactivate UI
+
+             Agent -> UI : Select option
+             activate UI
+
+             UI --> Agent : Show loft options (i.e. yes or no) and ask to select one
+             deactivate UI
+
+             Agent -> UI : Select option
+             activate UI
+
+            opt If intended to indicate
+                UI --> Agent : Show sun exposure list (i.e. north, south, east or west) and ask to select one
+                deactivate UI
+
+                Agent -> UI : Select option
+                activate UI
+            end
+                    UI -> CTRL : createHouse (area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+                            activate CTRL
+
+                                ref over CTRL
+                                      Create house
+                                end
+
+                                CTRL --> UI : house
+                                deactivate CTRL
+        end
+    end
+
+        UI --> Agent : Show type of commission options (i.e. fixed ammount or percentage) and ask to select one
+        deactivate UI
+
+        Agent -> UI : Select type of commission
+        activate UI
+
+        alt Commission type is fixed ammount
+            UI --> Agent : Request data (i.e. fixed ammount)
+            deactivate UI
+
+            Agent -> UI : Type requested data
+            activate UI
+
+            else Commission Type is percentage
+                UI --> Agent : Request data (i.e. percentage)
+                deactivate UI
+
+                Agent -> UI : Type requested data
+                activate UI
+        end
+
+    UI --> Agent : Request data (i.e. date)
+    deactivate UI
+
+    Agent -> UI : Type requested data
+    activate UI
+
+    UI --> Agent : Show data and ask for confirmation to publish the advertisement
+    deactivate UI
+
+    Agent -> UI : Submit
+    activate UI
+
+    UI -> CTRL : createAdvertisement (emailAddress, property, propertyType, requestType, date, commission)
+    activate CTRL
+
+       ref over CTRL
+               Create advertisement
+       end
+
+       CTRL --> UI : Advertisement
+        deactivate CTRL
+
+    UI -> CTRL : sendSMSMessageToOwner (ownersPhoneNumber, \nuserPhoneNumber, ownersName, address, date, userName)
+    activate CTRL
+
+    CTRL -> CTRL : getCurrentUserEmail()
+    activate CTRL
+
+           ref over CTRL
+                   Get User Email
+           end
+
+    CTRL -->  CTRL : userEmail
+    deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getCurrentUserName()
+    activate CTRL
+
+           ref over CTRL
+                   Get User Name
+           end
+
+    CTRL --> CTRL : userName
+        deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getCurrentUserPhoneNumber()
+        activate CTRL
+
+           ref over CTRL
+                   Get User Phone Number
+           end
+
+    CTRL --> CTRL : userPhoneNumber
+    deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getOwnersName(ownersEmail)
+    activate CTRL
+
+               ref over CTRL
+                       Get Owner's Name
+               end
+
+    CTRL -->  CTRL : ownersName
+    deactivate CTRL
+
+    |||
+    CTRL -> CTRL : getOwnersPhoneNumber(ownersEmail)
+    activate CTRL
+
+               ref over CTRL
+                       Get Owner's Phone Number
+               end
+
+    CTRL -->  CTRL : ownersPhoneNumber
+    deactivate CTRL
+
+        CTRL -> AdvertisementRepository : sendSMSMessageToOwner(ownerPhone, agentPhone, ownerName, address date, agentName)
+        activate AdvertisementRepository
+
+               ref over AdvertisementRepository
+                       Create message
+               end
+
+    AdvertisementRepository --> CTRL : SMSMessage
+    deactivate AdvertisementRepository
+
+    CTRL -->  UI : SMSMessage
+    deactivate CTRL
+
+    UI --> Agent : Display operation success
+    deactivate UI
+
+deactivate Agent
+
+@enduml

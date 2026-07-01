@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":AnalyseDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "statisticsRepository\n:StatisticsRepository" as StatisticsRepository
+participant "Statistics" as Statistics
+
+autonumber 25
+-> CTRL : calculateSimpleRegressionDistance(dealsList, confidenceLevel)
+autonumber 25.1
+activate CTRL
+
+group Calculate Simple Regression With Distance From Center
+                            CTRL -> RepositorySingleton : getInstance()
+                            activate RepositorySingleton
+
+                            RepositorySingleton --> CTRL: repositories
+                            deactivate RepositorySingleton
+
+                            CTRL -> PLAT : getStatisticsRepository()
+                            activate PLAT
+
+                            PLAT --> CTRL: statisticsRepository
+                            deactivate PLAT
+
+                CTRL -> StatisticsRepository : getSimpleRegressionDistance(dealsList, confidenceLevel)
+                activate StatisticsRepository
+                StatisticsRepository --> Statistics**: create()
+                activate Statistics
+                StatisticsRepository -> Statistics: calcSimpleRegressionDistance(dealsList, confidenceLevel)
+                Statistics --> StatisticsRepository: statistics
+                deactivate Statistics
+                StatisticsRepository --> CTRL: statistics
+                deactivate StatisticsRepository
+end
+autonumber 26
+    <-- CTRL: statistics
+deactivate CTRL
+
+@enduml

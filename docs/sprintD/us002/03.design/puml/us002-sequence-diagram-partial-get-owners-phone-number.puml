@@ -1,0 +1,35 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+
+participant ":PublishController" as CTRL
+participant "repositories\n:Repositories" as PLAT
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as Client
+
+autonumber 77
+-> CTRL : getOwnersPhoneNumber(ownersEmail)
+autonumber 77.1
+activate CTRL
+
+group Get Owner's Phone Number
+
+    CTRL -> ClientRepository : getClientByEmail(ownersEmail)
+    activate ClientRepository
+
+    ClientRepository -> Client : getClientByEmail(ownersEmail)
+    activate Client
+
+    Client --> ClientRepository : client
+    deactivate Client
+
+    ClientRepository --> CTRL : client
+    deactivate ClientRepository
+end
+autonumber 78
+    <-- CTRL: ownersPhoneNumber
+deactivate CTRL
+
+@enduml

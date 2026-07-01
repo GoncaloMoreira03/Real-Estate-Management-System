@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "employeeRepository\n:EmployeeRepository" as EmployeeRepository
+participant "employee\n:Employee" as Employee
+
+autonumber 5
+
+autonumber 5.1
+         activate CTRL
+                group Create employee
+                                CTRL -> RepositorySingleton : getInstance()
+                                                 activate RepositorySingleton
+
+                                                 RepositorySingleton --> CTRL : repositories
+                                                 deactivate RepositorySingleton
+
+                                                 CTRL -> PLAT : getEmployeeRepository()
+                                                 activate PLAT
+
+                                                 PLAT --> CTRL : EmployeeRepository
+                                                 deactivate PLAT
+
+                                                 CTRL -> EmployeeRepository : createEmployee(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                                                 activate EmployeeRepository
+
+                                                 EmployeeRepository --> Employee** : createEmployee(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                                                 activate Employee
+
+                                                 Employee --> EmployeeRepository : employee
+                                                 deactivate Employee
+
+                                                 EmployeeRepository --> CTRL : employee
+                                                 deactivate EmployeeRepository
+end
+autonumber 14
+                                <-- CTRL : employee
+                                deactivate CTRL
+
+@enduml

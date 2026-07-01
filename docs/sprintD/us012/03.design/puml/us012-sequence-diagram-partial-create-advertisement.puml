@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant "advertisement\n:Advertisement" as Advertisement
+
+autonumber 5
+
+autonumber 5.1
+         activate CTRL
+                group Create advertisement
+                                CTRL --> Advertisement** : createAdvertisement(owner, agent, store, property, propertyType, dealType, commission, publicationDate)
+                                         activate Advertisement
+
+                                         Advertisement --> CTRL : advertisement
+                                         deactivate Advertisement
+end
+autonumber 14
+
+                                deactivate CTRL
+
+@enduml

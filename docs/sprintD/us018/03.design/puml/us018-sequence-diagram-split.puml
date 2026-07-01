@@ -1,0 +1,111 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+actor "Store Manager" as StoreManager
+participant ":AnalyseDealsUI" as UI
+participant ":AnalyseDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "orderRepository\n:OrderRepository" as OrderRepositor
+
+activate StoreManager
+
+        StoreManager -> UI : Ask to analyse the deals (only sale of houses and apartments) made
+
+        activate UI
+
+        UI --> CTRL** : create()
+        UI -> CTRL : getDeals()
+        activate CTRL
+
+                            ref over CTRL
+                                 Get Deals
+                            end
+
+                            CTRL --> UI : dealsList
+                            deactivate CTRL
+
+
+
+        UI --> StoreManager : Show regression algorithms options (i.e. linear \nor multilinear algorithms) and ask to select one
+        deactivate UI
+
+        StoreManager -> UI : Select option
+        activate UI
+
+        UI --> StoreManager : Show confidence level options (i.e. 90, 95 or 99) and ask to select one
+        deactivate UI
+
+        StoreManager -> UI : Select option
+        activate UI
+
+        alt Regression algorithm is linear
+        UI --> StoreManager : Show independent variable options (i.e. property area (square feet), distance \nfrom the center (miles), the number of bedrooms, the number of bathrooms \nor number of parking spaces) and ask to select one
+        deactivate UI
+
+        StoreManager -> UI : Select option
+        activate UI
+
+            alt Independent variable is area
+            UI -> CTRL : calculateSimpleRegressionArea(dealsList, confidenceLevel)
+            activate CTRL
+                ref over CTRL
+                     Calculate Simple Regression With Area
+                end
+                CTRL --> UI: statistics
+
+            deactivate CTRL
+            else Independent variable is distance from center
+            UI -> CTRL : getSimpleRegressionDistance(dealsList, confidenceLevel)
+            activate CTRL
+                ref over CTRL
+                     Calculate Simple Regression With Distance From Center
+                end
+                CTRL --> UI: statistics
+            deactivate CTRL
+            else Independent variable is number of bedrooms
+            UI -> CTRL : getSimpleRegressionBedrooms(dealsList, confidenceLevel)
+            activate CTRL
+                ref over CTRL
+                     Calculate Simple Regression With Bedrooms
+                end
+                CTRL --> UI: statistics
+            deactivate CTRL
+            else Independent variable is number of bathrooms
+            UI -> CTRL : getSimpleRegressionBathrooms(dealsList, confidenceLevel)
+            activate CTRL
+                ref over CTRL
+                     Calculate Simple Regression With Bathrooms
+                end
+                CTRL --> UI: statistics
+            deactivate CTRL
+            else Independent variable is number of parking spaces
+            UI -> CTRL : getSimpleRegressionParkingSpaces(dealsList, confidenceLevel)
+            activate CTRL
+                ref over CTRL
+                     Calculate Simple Regression With Parking Spaces
+                end
+                CTRL --> UI: statistics
+            deactivate CTRL
+            end
+            else Regression algorithm is multilinear
+            UI -> CTRL: getMultipleRegression(dealsList, confidenceLevel)
+            activate CTRL
+                ref over CTRL
+                     Calculate Multiple Regression
+                end
+                CTRL --> UI: statistics
+
+            deactivate CTRL
+        end
+
+        UI --> StoreManager : Display statistics (i.e. forecast values, R(SLR), R2 and R2 adjusted, confidence \nintervals and hypothesis tests for regression coefficients and significance model with Anova)
+              deactivate UI
+
+
+deactivate StoreManager
+@enduml

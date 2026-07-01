@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishRequestController" as CTRL
+participant "advertisementRequestRepository\n:AdvertisementRequestRepository" as AdvertisementRequestRepository
+participant "advertisementRequestListDto\n: List<AdvertisementRequestsDto>" as AdvertisementRequestListDTO
+participant "sorting\n:Sorting" as Sorting
+
+autonumber 5
+-> CTRL : getAdvertisementRequestsSortedByTheMostRecentToTheOldest\n(advertisementRequestListDto)
+autonumber 5.1
+activate CTRL
+
+group Get Advertisement Requests Sorted
+
+            CTRL -> AdvertisementRequestRepository: getAdvertisementRequestsSortedByTheMostRecentToTheOldest\n(advertisementRequestListDto)
+            activate AdvertisementRequestRepository
+
+     AdvertisementRequestRepository --> Sorting** : create()
+
+     AdvertisementRequestRepository -> Sorting : getAdvertisementRequestsSortedByTheMostRecentToTheOldest\n(advertisementRequestListDto)
+     activate Sorting
+
+                loop For each object in advertisement request list Dto
+                    alt Advertisement request's DTO date is older than the next
+                    Sorting -> AdvertisementRequestListDTO : advertisementRequestDto = get(i)
+                    activate AdvertisementRequestListDTO
+                    deactivate AdvertisementRequestListDTO
+
+                    Sorting -> AdvertisementRequestListDTO : advertisementRequestDto = get(j)
+                    activate AdvertisementRequestListDTO
+                    deactivate AdvertisementRequestListDTO
+
+                    Sorting -> AdvertisementRequestListDTO: swap(advertisementRequestListDto, i, j)
+                    activate AdvertisementRequestListDTO
+                    deactivate AdvertisementRequestListDTO
+                    end
+                end
+
+     Sorting --> AdvertisementRequestRepository : advertisementRequestsSortedByTheMostRecentToTheOldest
+     deactivate Sorting
+
+             AdvertisementRequestRepository --> CTRL: advertisementRequestsSortedByTheMostRecentToTheOldest
+            deactivate AdvertisementRequestRepository
+
+end
+autonumber 6
+    <-- CTRL: advertisementRequestsSortedByTheMostRecentToTheOldest
+deactivate CTRL
+
+@enduml

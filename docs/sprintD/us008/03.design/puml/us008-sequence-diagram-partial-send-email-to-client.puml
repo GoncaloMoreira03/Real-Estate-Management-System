@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishRequestController" as CTRL
+participant "advertisementRequestDto" as AdvertisementRequestDto
+participant "advertisementRepository:\nAdvertisementRepository" as AdvertisementRepository
+participant "advertisement\n:Advertisement" as Advertisement
+participant "messages\n:Messages" as Messages
+
+
+autonumber 28
+-> CTRL : sendEmailToClient(clientEmail, message)
+autonumber 28.1
+activate CTRL
+
+group Create Advertisement From Request
+
+                                CTRL -> AdvertisementRequestDto : getClientEmail()
+                                activate AdvertisementRequestDto
+
+                                AdvertisementRequestDto --> CTRL : clientEmail
+                                deactivate AdvertisementRequestDto
+
+    CTRL -> AdvertisementRepository : sendEmailToClient(clientEmail, message)
+    activate AdvertisementRepository
+
+    AdvertisementRepository --> Messages** : create()
+
+    AdvertisementRepository -> Messages : sendEmailToClient(clientEmail, message)
+    activate Messages
+    Messages --> AdvertisementRepository : sendEmailToClient
+    deactivate Messages
+
+    AdvertisementRepository --> CTRL : sendEmailToClient
+    deactivate AdvertisementRepository
+
+end
+autonumber 29
+    <-- CTRL: sendEmailToClient
+deactivate CTRL
+
+@enduml

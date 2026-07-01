@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant "purchaseOrder\n:PurchaseOrder" as PurchaseOrder
+
+autonumber 5
+
+autonumber 5.1
+         activate CTRL
+                group Create purchase order
+                                CTRL --> PurchaseOrder** : createPurchaseOrder(owner, agent, store, property, propertyType, dealType, commission, publicationDate)
+                                          activate PurchaseOrder
+
+                                          PurchaseOrder --> CTRL : purchaseOrder
+                                          deactivate PurchaseOrder
+end
+autonumber 14
+
+                                deactivate CTRL
+
+@enduml

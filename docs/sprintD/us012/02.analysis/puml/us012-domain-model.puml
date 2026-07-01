@@ -1,0 +1,133 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+left to right direction
+
+skinparam classAttributeIconSize 0
+
+hide circle
+hide methods
+
+class Client {
+
+}
+
+abstract class Property {
+    area
+    distanceFromCity
+}
+
+class Deal {
+    dateOfSale
+}
+
+class AvailableEquipment {
+    designation
+}
+
+note top of AvailableEquipment
+    available equipment
+    can be central heating
+    or air conditioning
+end note
+
+abstract class Residence {
+numberBedrooms
+numberBathrooms
+numberParkingSpaces
+}
+
+class House {
+    existenceBasement
+    existenceLoft
+    sunExposure
+}
+
+class Store {
+    ID
+    designation
+    phoneNumber
+    emailAddress
+}
+
+class Agent {
+}
+
+abstract class Address {
+    streetName
+    cityName
+    zipCode
+    district
+}
+
+class PropertyType{
+    designation
+}
+
+note right of PropertyType
+    property type can be
+    land, house or apartment
+end note
+
+abstract class Person{
+     name
+     passportCardNumber
+     taxNumber
+     emailAddress
+     phoneNumber
+}
+
+class Advertisement{
+    advertisementID
+    salePrice
+    date
+}
+
+class Commission{
+
+}
+
+class CommissionType {
+    designation
+}
+
+note right of CommissionType
+    commission type
+    can be fixed ammount
+    or percentage
+end note
+
+class PurchaseOrder {
+    orderAmount
+}
+
+
+Person "*" - "1" Address : located at >
+
+Store "1" -- "1" Address : located at >
+
+Client "1" -- "1..*" Property : has a <
+Client --|> Person
+Client "*" --"1" Agent: contacts >
+Client "1" -- "1..*" PurchaseOrder : submits a >
+
+Property <|-- Residence
+Property "1"-- "1" Address : located at >
+Property <|-- PropertyType
+
+Residence <|-- House
+Residence "1"--"0..*" AvailableEquipment : has >
+
+Agent "*" -- "1" Advertisement : publishes >
+Agent --|> Person
+
+Advertisement "1"--"1" Commission: needs >
+Advertisement "1"--"1" Property: describes >
+
+Commission <|--  CommissionType
+
+PurchaseOrder --> Advertisement: describes >
+PurchaseOrder --> Deal: becomes >
+@enduml

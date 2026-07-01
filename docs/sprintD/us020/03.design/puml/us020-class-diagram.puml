@@ -1,0 +1,164 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+title Class Diagram (US020)
+
+class ApplicationSession{
+    + static getInstance()
+    + getCurrentSession()
+}
+
+class UserSession{
+    + getUserRole()
+}
+
+class AdvertisementRepository {
+    - advertisements: List<Advertisement>
+    + getAdvertisement()
+}
+class ScheduleVisitRepository{
+    -visitrequest: List<VisitRequest>
+    +getVisitRequest()
+}
+
+class Repositories {
+    -Repositories()
+    +getInstance() : Repositories
+    +getScheduleVisitRepository()
+    +getAdvertisementRepository()
+}
+
+
+class AnswerAppointmentController {
+     - advertisements: ArrayList<Advertisement>
+     - scheduleVisitRepository: ScheduleVisitRepository
+     - advertisementRepository: AdvertisementRepository
+     - authenticationRepository: AuthenticationRepository
+     + getScheduleVisitRepository(): ScheduleVisitRepository
+     + getAdvertisementRepository(): AdvertisementRepository
+     + getAdvertisements(): ArrayList<Advertisement>
+     + getVisitRequestDTOs(): ArrayList<VisitRequestDTO>
+     + getAdvertisementsDTOs(): ArrayList<AdvertisementDTO>
+     + getClientDTO(): ClientDTO
+     + getCurrentClient(): Client
+     + getAdvertisementByClientEmail(email: String, list: ArrayList<VisitRequestDTO>): Advertisement
+     + getVisitRequest(advertisement: Advertisement, list: ArrayList<VisitRequestDTO>): VisitRequestDTO
+    }
+
+    class ClientDTO {
+        - name: String
+        - passportCardNumber: String
+        - taxNumber: String
+        - emailAddress: String
+        - phoneNumber: String
+
+        + ClientDTO(name: String, passportCardNumber: String, taxNumber: String, emailAddress: String, phoneNumber: String)
+        + getName(): String
+        + getPassportCardNumber(): String
+        + getTaxNumber(): String
+        + getEmailAddress(): String
+        + getPhoneNumber(): String
+        + anyOwnerHasEmail(emailAddress: String): boolean
+        + toString(): String
+    }
+
+    class VisitRequestDTO {
+        - advertisement: AdvertisementDTO
+        - date: LocalDate
+        - startTime: LocalTime
+        - endTime: LocalTime
+        - status: VisitRequestStatus
+
+        + VisitRequestDTO(advertisement: AdvertisementDTO, date: LocalDate, startTime: LocalTime, endTime: LocalTime)
+        + VisitRequestDTO(advertisement: AdvertisementDTO, date: LocalDate, startTime: LocalTime, endTime: LocalTime, status: VisitRequestStatus)
+        + getAdvertisement(): AdvertisementDTO
+        + getDate(): LocalDate
+        + getStartTime(): LocalTime
+        + getEndTime(): LocalTime
+        + getStatus(): VisitRequestStatus
+        + setStatus(status: VisitRequestStatus): void
+
+    }
+
+    class AdvertisementDTO {
+        - emailAddress: ClientDTO
+        - property: Property
+        - propertyType: String
+        - requestType: String
+        - date: String
+        - salePrice: double
+        - advertisementID: int
+        - agent: Employee
+        - advertisementRequest: AdvertisementRequestDTO
+        - state: String
+        - commission: Commission
+
+        + AdvertisementDTO(agent: Employee, emailAddress: ClientDTO, advertisementID: int, property: Property, propertyType: String, requestType: String, date: String, salePrice: double, commission: Commission)
+        + AdvertisementDTO(advertisementRequest: AdvertisementRequestDTO, salePrice: double, date: String, commission: Commission)
+        + getAgent(): Employee
+        + getEmailAddress(): ClientDTO
+        + getProperty(): Property
+    }
+
+class VisitRequest{
+        + getAdvertisement(): Advertisement
+        + getDate(): LocalDate
+        + getStartTime(): LocalTime
+        + getEndTime(): LocalTime
+        + getStatus(): VisitRequestStatus
+
+
+}
+  class AnswerAppointmentUI {
+
+    }
+class AdvertisementMapper {
+    + AdvertisementDTO toEntity(Advertisement advertisement)
+    + AdvertisementDTO toDTO(Advertisement advertisement)
+}
+class VisitRequestMapper {
+    + VisitRequestDTO toDTO(VisitRequest visitrequest)
+}
+class ClientMapper{
+    + ClientDTO toDTO(Client client)
+}
+class Advertisement {
+
+           + getEmailAddress(): Client
+           + getProperty(): Property
+           + getAgent: Employee
+
+}
+
+
+ApplicationSession -> ApplicationSession : instance
+ApplicationSession -> "1" UserSession : userSession
+AnswerAppointmentController..>ApplicationSession
+AnswerAppointmentUI..>AnswerAppointmentController
+AnswerAppointmentController.>Repositories
+AnswerAppointmentController..>AdvertisementDTO
+AdvertisementMapper ..> AdvertisementDTO
+AdvertisementMapper ..> Advertisement
+AnswerAppointmentUI..>AdvertisementDTO
+AnswerAppointmentController..>Advertisement
+AnswerAppointmentController..>VisitRequest
+ClientMapper.>ClientDTO
+ClientMapper.>Client
+AnswerAppointmentController.>ClientDTO
+AnswerAppointmentUI.>ClientDTO
+AnswerAppointmentUI.>VisitRequestDTO
+AnswerAppointmentController.>VisitRequestMapper
+VisitRequestMapper..>VisitRequestDTO
+Repositories->AdvertisementRepository
+Repositories->ScheduleVisitRepository
+AnswerAppointmentController..>AdvertisementMapper
+AnswerAppointmentController..>ClientMapper
+
+@enduml

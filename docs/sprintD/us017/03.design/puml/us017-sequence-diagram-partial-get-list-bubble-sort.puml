@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":AnalyseDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "algorithmRepository\n:AlgorithmRepository" as AlgorithmRepository
+participant "Algorithm" as Algorithm
+
+autonumber 21
+-> CTRL : getListByBubbleSort(sortingOption)
+autonumber 21.1
+activate CTRL
+
+group Get List By Bubble Sort
+                       CTRL -> RepositorySingleton : getInstance()
+                      activate RepositorySingleton
+
+                          RepositorySingleton --> CTRL: repositories
+                      deactivate RepositorySingleton
+
+                      CTRL -> PLAT : getAlgorithmRepository()
+                      activate PLAT
+
+                          PLAT --> CTRL: AlgorithmRepository
+                      deactivate PLAT
+
+                      CTRL -> AlgorithmRepository : getListByBubbleSort(sortingOption)
+                      activate AlgorithmRepository
+
+                AlgorithmRepository --> Algorithm**: create()
+                activate Algorithm
+                AlgorithmRepository -> Algorithm: getListByBubbleSort(dealsList, sortingOption)
+                Algorithm --> AlgorithmRepository: listByBubbleSort
+                deactivate Algorithm
+
+                          AlgorithmRepository --> CTRL : listByBubbleSort
+                      deactivate AlgorithmRepository
+end
+autonumber 22
+    <-- CTRL: listByBubbleSort
+deactivate CTRL
+
+@enduml

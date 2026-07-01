@@ -1,0 +1,134 @@
+@startuml
+autonumber
+actor "Agent" as A
+
+activate A
+
+participant ":ManagePurchaseOrdersUI" as UI
+participant ":ManagePurchaseOrdersController" as CTRL
+participant ":Repositories" as REPO
+participant "repositories :Repositories" as repo
+
+participant ":PurchaseOrderRepository" as poREPO
+participant "PurchaseOrder" as service
+
+participant "purchaseOrderDtoList\n:List<PurchaseOrderDto> purchaseOrderDtoList" as purchaseOrderDtoList
+participant ":AmountAndDateComparator" as AmountAndAdvertisementComparator
+
+participant ":SendEmailAcceptingPurchaseOrder" as exportA
+participant ":SendEmailDecliningPurchaseOrder" as exportB
+
+participant "advertisement :Advertisement" as advertisement
+
+participant ":PurchaseOrderMapper" as mapper
+
+A -> UI : Ask to list all purchase orders
+activate UI
+UI --> A : Show the property types (i.e land, house, apartment) and ask to select one
+deactivate UI
+
+A -> UI : Select one property type
+activate UI
+UI -> CTRL** : create
+activate CTRL
+UI -> CTRL : getLoggedAgent()
+CTRL -> REPO : getInstance()
+activate REPO
+REPO --> CTRL : repositories
+deactivate REPO
+ref over CTRL: getLoggedAgent_sd
+CTRL --> UI : agent
+deactivate CTRL
+UI -> CTRL : getPendingPurchaseOffers(agent, propertyType)
+activate CTRL
+CTRL -> repo : getPurchaseOrderRepository()
+activate repo
+repo --> CTRL : purchaseOrderRepository
+deactivate repo
+CTRL -> poREPO : listPendingPurchaseOrders(agent, propertyType)
+activate poREPO
+note over poREPO: list is sorted by descending amount and the advertisements \nare shown from oldest to most recent
+poREPO -> AmountAndAdvertisementComparator** : new AmountAndDateComparator()
+poREPO --> CTRL : purchaseOrderList
+deactivate poREPO
+
+CTRL -> mapper : toDTO(poList)
+activate mapper
+mapper --> CTRL : purchaseOrderDtoList
+deactivate mapper
+CTRL --> UI : purchaseOrderDtoList
+UI --> A : List all the purchase orders grouped by advertisement sorted by the amount offered
+deactivate CTRL
+deactivate UI
+A -> UI : Select a purchase order
+activate UI
+UI --> A : Ask the agent to decline or accept the purchase order
+deactivate UI
+alt if option = accept
+A -> UI : Select accept
+activate UI
+UI -> CTRL : acceptPurchaseOrder(purchaseOrderDTO)
+activate CTRL
+CTRL -> poREPO : find(purchaseOrderDTO)
+activate poREPO
+poREPO --> CTRL : purchaseOrder
+deactivate poREPO
+CTRL -> service : acceptPurchaseOrder()
+activate service
+deactivate service
+deactivate poREPO
+note over CTRL: the purchase offers have an advertisement\nsets status of advertisement
+CTRL -> advertisement : sellProperty()
+activate advertisement
+deactivate advertisement
+note over CTRL: sending an email
+CTRL -> exportA : exportToFile(purchaseOrderDTO)
+activate exportA
+deactivate exportA
+CTRL -> poREPO : listPendingPurchaseOrdersByProperty(purchaseOrderDTO)
+activate poREPO
+poREPO --> CTRL : purchaseOrderList2DTO
+deactivate poREPO
+deactivate poREPO
+CTRL -> service : declinePurchaseOrders(purchaseOrderList2DTO)
+activate service
+deactivate service
+CTRL -> exportB : exportToFile(purchaseOrderList2DTO)
+activate exportB
+deactivate exportB
+deactivate poREPO
+deactivate poREPO
+deactivate poREPO
+
+deactivate CTRL
+end
+
+
+alt if option = decline
+
+A -> UI : Select decline
+
+UI -> CTRL : declinePurchaseOrder(purchaseOrderDTO)
+activate CTRL
+CTRL -> poREPO : find(purchaseOrderDTO)
+activate poREPO
+poREPO --> CTRL : purchaseOrder
+deactivate poREPO
+CTRL -> service : declinePurchaseOrder(purchaseOrder)
+activate service
+deactivate service
+deactivate poREPO
+CTRL -> exportB : exportToFile(purchaseOrderDTO)
+activate exportB
+deactivate exportB
+deactivate poREPO
+deactivate poREPO
+
+deactivate CTRL
+
+end
+
+UI --> A : Inform operation success
+deactivate UI
+
+@enduml

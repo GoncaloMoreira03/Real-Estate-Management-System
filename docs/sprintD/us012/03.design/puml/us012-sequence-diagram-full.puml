@@ -1,0 +1,306 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "System Administrator" as Admin
+participant ":LegacySystemUI" as UI
+participant ":LegacySystemController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "propertyRepository\n:PropertyRepository" as PropertyRepository
+participant "property\n:Property" as Property
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as Client
+participant "addressRepository\n:AddressRepository" as AddressRepository
+participant "address\n:Address" as Address
+participant "storeRepository\n:StoreRepository" as StoreRepository
+participant "store\n:Store" as Store
+participant "employeeRepository\n:EmployeeRepository" as EmployeeRepository
+participant "employee\n:Employee" as Employee
+participant "orderRepository\n:OrderRepository" as OrderRepository
+participant "advertisement\n:Advertisement" as Advertisement
+participant "purchaseOrder\n:PurchaseOrder" as PurchaseOrder
+
+
+activate Admin
+
+    Admin -> UI : Ask to import information from a legacy system
+    activate UI
+
+    UI --> CTRL** : create()
+
+    UI --> Admin : Request data (i.e. CSV file name)
+    deactivate UI
+
+    Admin -> UI : Type requested data
+    activate UI
+
+    loop for each line in file
+        UI -> CTRL : getPropertyEmpty()
+        activate CTRL
+
+        CTRL -> RepositorySingleton : getInstance()
+        activate RepositorySingleton
+
+        RepositorySingleton --> CTRL : repositories
+        deactivate RepositorySingleton
+
+        CTRL -> PLAT : getPropertyRepository()
+        activate PLAT
+
+        PLAT --> CTRL : PropertyRepository
+        deactivate PLAT
+
+        CTRL -> PropertyRepository : createPropertyEmpty()
+        activate PropertyRepository
+
+        PropertyRepository --> Property** : createPropertyEmpty()
+        activate Property
+
+        Property --> PropertyRepository : propertyEmpty
+        deactivate Property
+
+        PropertyRepository --> CTRL : propertyEmpty
+        deactivate PropertyRepository
+
+        alt Property is House
+            ref over CTRL
+                sequence-diagram-partial-create-house (US002)
+            end
+
+        else Property is House/Apartment
+             ref over CTRL
+                sequence-diagram-partial-create-residence (US002)
+             end
+        else Property is Land
+             ref over CTRL
+                sequence-diagram-partial-create-property (US002)
+             end
+        end
+
+        CTRL --> UI : property
+        deactivate CTRL
+
+        UI -> CTRL : getPropertyAddress()
+        activate CTRL
+
+        CTRL -> RepositorySingleton : getInstance()
+                        activate RepositorySingleton
+
+                        RepositorySingleton --> CTRL : repositories
+                        deactivate RepositorySingleton
+
+                        CTRL -> PLAT : getAddressRepository()
+                        activate PLAT
+
+                        PLAT --> CTRL : AddressRepository
+                        deactivate PLAT
+
+                         CTRL -> AddressRepository : createAddress(addressString)
+                         activate AddressRepository
+
+                         AddressRepository --> Address** : createAddress(addressString)
+                         activate Address
+
+                         Address --> AddressRepository : address
+                         deactivate Address
+
+                         AddressRepository --> CTRL : address
+                         deactivate AddressRepository
+
+                         CTRL --> UI : address
+                         deactivate CTRL
+
+    deactivate CTRL
+
+        UI -> CTRL : createDealFromCSV(clientPassportNum, clientTIN, clientName, clientPhone, clientEmail, propertyType, property, requestedPrice,\n businessType, commission, saleRentPrice, dateAnnounceRequest, dateOfSale, storeID, storeName, storeLocation, storePhoneNumber,\n storeEmailAddress, passportCardNumber, taxNumber, name, phoneNumber, emailAddress)
+        activate CTRL
+
+        CTRL -> CTRL : createClient()
+        activate CTRL
+
+        CTRL -> RepositorySingleton : getInstance()
+        activate RepositorySingleton
+
+        RepositorySingleton --> CTRL : repositories
+        deactivate RepositorySingleton
+
+        CTRL -> PLAT : getClientRepository()
+        activate PLAT
+
+        PLAT --> CTRL : ClientRepository
+        deactivate PLAT
+
+        CTRL -> ClientRepository : createClient(name, passportNumber, taxNumber, email, phone)
+        activate ClientRepository
+
+        ClientRepository --> Client** : createClient(name, passportNumber, taxNumber, email, phone)
+        activate Client
+
+        Client --> ClientRepository : client
+        deactivate Client
+
+        ClientRepository --> CTRL : client
+        deactivate ClientRepository
+
+        CTRL --> CTRL : client
+        deactivate CTRL
+
+        CTRL -> CTRL : createAddress
+        activate CTRL
+
+        CTRL -> RepositorySingleton : getInstance()
+                activate RepositorySingleton
+
+                RepositorySingleton --> CTRL : repositories
+                deactivate RepositorySingleton
+
+                CTRL -> PLAT : getAddressRepository()
+                activate PLAT
+
+                PLAT --> CTRL : AddressRepository
+                deactivate PLAT
+
+                 CTRL -> AddressRepository : createAddress(addressString)
+                 activate AddressRepository
+
+                 AddressRepository --> Address** : createAddress(addressString)
+                 activate Address
+
+                 Address --> AddressRepository : address
+                 deactivate Address
+
+                 AddressRepository --> CTRL : address
+                 deactivate AddressRepository
+
+        CTRL --> CTRL : address
+        deactivate CTRL
+
+        CTRL -> CTRL : createStore
+        activate CTRL
+
+         CTRL -> RepositorySingleton : getInstance()
+                 activate RepositorySingleton
+
+                 RepositorySingleton --> CTRL : repositories
+                 deactivate RepositorySingleton
+
+                 CTRL -> PLAT : getStoreRepository()
+                 activate PLAT
+
+                 PLAT --> CTRL : StoreRepository
+                 deactivate PLAT
+
+                 CTRL -> StoreRepository : createStore(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                 activate StoreRepository
+
+                 StoreRepository --> Store** : createStore(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                 activate Store
+
+                 Store --> StoreRepository : store
+                 deactivate Store
+
+                 StoreRepository --> CTRL : store
+                 deactivate StoreRepository
+        CTRL --> CTRL : store
+        deactivate CTRL
+
+        CTRL -> CTRL : createEmployee
+        activate CTRL
+
+         CTRL -> RepositorySingleton : getInstance()
+                 activate RepositorySingleton
+
+                 RepositorySingleton --> CTRL : repositories
+                 deactivate RepositorySingleton
+
+                 CTRL -> PLAT : getEmployeeRepository()
+                 activate PLAT
+
+                 PLAT --> CTRL : EmployeeRepository
+                 deactivate PLAT
+
+                 CTRL -> EmployeeRepository : createEmployee(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                 activate EmployeeRepository
+
+                 EmployeeRepository --> Employee** : createEmployee(address, storeID, storePhoneNumber, storeName, storeEmailAddress)
+                 activate Employee
+
+                 Employee --> EmployeeRepository : employee
+                 deactivate Employee
+
+                 EmployeeRepository --> CTRL : employee
+                 deactivate EmployeeRepository
+
+        CTRL --> CTRL : employee
+        deactivate CTRL
+
+        CTRL -> CTRL : createAdvertisement
+        activate CTRL
+
+         CTRL --> Advertisement** : createAdvertisement(owner, agent, store, property, propertyType, dealType, commission, publicationDate)
+         activate Advertisement
+
+         Advertisement --> CTRL : advertisement
+         deactivate Advertisement
+
+         CTRL --> CTRL : advertisement
+                 deactivate CTRL
+
+        CTRL -> CTRL : createPurchaseOrder
+          activate CTRL
+
+          CTRL --> PurchaseOrder** : createPurchaseOrder(owner, agent, store, property, propertyType, dealType, commission, publicationDate)
+          activate PurchaseOrder
+
+          PurchaseOrder --> CTRL : purchaseOrder
+          deactivate PurchaseOrder
+
+          CTRL --> CTRL : purchaseOrder
+          deactivate CTRL
+
+          CTRL -> CTRL : getDeal
+          activate CTRL
+
+         CTRL -> PLAT : getOrderRepository()
+         activate PLAT
+
+         PLAT --> CTRL : OrderRepository
+         deactivate PLAT
+
+         CTRL -> OrderRepository : addDeal(purchaseOrder)
+         activate OrderRepository
+
+         OrderRepository -> OrderRepository : addOrder(order)
+         activate OrderRepository
+
+         OrderRepository -> OrderRepository : validateOrder(order)
+         activate OrderRepository
+
+         OrderRepository --> OrderRepository
+         deactivate OrderRepository
+
+         OrderRepository --> OrderRepository
+         deactivate OrderRepository
+
+         OrderRepository --> CTRL : deal(purchaseOrder)
+         deactivate OrderRepository
+CTRL --> CTRL : deal
+         deactivate CTRL
+
+         CTRL --> UI : deal(purchaseOrder)
+         deactivate CTRL
+
+
+    end
+
+    UI --> Admin : Show data and display operation success
+    deactivate UI
+
+deactivate Admin
+
+@enduml

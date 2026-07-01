@@ -1,0 +1,181 @@
+@startuml
+autonumber
+actor "Network Manager" as NetworkManager
+
+activate NetworkManager
+
+participant ":DivideIntoSubsetsUI" as UI
+participant ":DivideIntoSubsetsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories \n:Repositories" as PLAT
+participant "orderRepository\n:OrderRepository" as OrderRepository
+participant "orders\n: List<PurchaseOrders>" as Orders
+participant "listPurchasesSold\n: List<PurchaseOrders>" as ListPurchasesSold
+participant "DealsMapper" as Mapper
+participant "dealsListDTO\n: List<DealsDTO>" as DealsDTO
+participant "DealDTO" as DealDTO
+participant "storeRepository\n:StoreRepository" as StoreRepository
+participant "storesList\n: List<Store>" as StoresList
+participant "storeIDSList\n: String[]" as StoreIds
+
+activate NetworkManager
+
+        NetworkManager -> UI : Ask to divide stores into two subsets
+        activate UI
+
+        UI --> NetworkManager : Request data (i.e. number of stores)
+        deactivate UI
+
+        NetworkManager -> UI : Type requested data
+        activate UI
+        UI --> CTRL** : create()
+
+              UI -> CTRL : getDeals()
+              activate CTRL
+                                  CTRL -> RepositorySingleton : getInstance()
+                                  activate RepositorySingleton
+
+                                  RepositorySingleton --> CTRL: repositories
+                                  deactivate RepositorySingleton
+
+                                  CTRL -> PLAT : getOrderRepository()
+                                  activate PLAT
+
+                                  PLAT --> CTRL: orderRepository
+                                  deactivate PLAT
+
+                                  CTRL -> OrderRepository: getDeals()
+                                  activate OrderRepository
+
+                          OrderRepository -> OrderRepository: getPurchasesSold()
+
+                          activate OrderRepository
+                          OrderRepository --> Orders** : create()
+                          OrderRepository --> ListPurchasesSold** : create()
+
+                      loop For each object in orders
+                          alt Purchase order status is accepted
+                          OrderRepository -> Orders : purchaseOrder = get(i)
+                          activate Orders
+                          deactivate Orders
+
+                          OrderRepository -> ListPurchasesSold: add(purchaseOrder)
+                          activate ListPurchasesSold
+                          deactivate ListPurchasesSold
+                          end
+                      end
+
+                      OrderRepository -->  OrderRepository : listPurchasesSold
+                      deactivate OrderRepository
+
+                      OrderRepository -> OrderRepository : getDealsListDTO()
+                      activate OrderRepository
+                                  OrderRepository --> Mapper** : create()
+
+                                  activate Mapper
+                                  OrderRepository ->  Mapper : toDTO(dealsList)
+
+                                  Mapper --> DealsDTO** : create()
+
+                              loop For each object in deals list
+                                  Mapper -> StoreIds : deal = get(i)
+                                  activate StoreIds
+                                  deactivate StoreIds
+
+                                  Mapper -> Mapper : dealDTO = toDTO(deal)
+                                  activate Mapper
+
+                                  Mapper --> DealDTO**: create()
+                                  activate DealDTO
+                                  DealDTO --> Mapper : dealDTO
+                                  deactivate DealDTO
+
+                                  Mapper -> DealsDTO: add(dealDTO)
+                                  activate DealsDTO
+                                  deactivate DealsDTO
+                              end
+                                  Mapper --> Mapper : dealsListDTO
+                                  deactivate Mapper
+
+                                  Mapper --> OrderRepository: dealsListDTO
+                                  deactivate Mapper
+                                  OrderRepository --> OrderRepository: dealsListDTO
+                                  deactivate OrderRepository
+
+                                  OrderRepository --> CTRL : dealsList
+                                  deactivate OrderRepository
+
+                                  CTRL --> UI : dealsList
+                                  deactivate CTRL
+
+
+
+        UI -> CTRL : generateSubsets(numberOfStores)
+        activate CTRL
+                            CTRL -> RepositorySingleton : getInstance()
+                            activate RepositorySingleton
+
+                            RepositorySingleton --> CTRL: repositories
+                            deactivate RepositorySingleton
+
+                            CTRL -> PLAT : getStoreRepository()
+                            activate PLAT
+
+                            PLAT --> CTRL: storeRepository
+                            deactivate PLAT
+
+                            CTRL -> StoreRepository: getListOfStoreIds(numberOfStores)
+                            activate StoreRepository
+
+                    StoreRepository --> StoresList** : create()
+                    StoreRepository --> StoreIds** : create()
+
+                loop For each object reaching the number of stores
+                    StoreRepository -> StoresList : store = get(i)
+                    activate StoresList
+                    deactivate StoresList
+
+                    StoreRepository -> StoreIds: getID(store)
+                    activate StoreIds
+                    deactivate StoreIds
+                end
+                            StoreRepository --> CTRL : listOfStoreIds
+                            deactivate StoreRepository
+
+                            CTRL -> StoreRepository: getListOfPropertiesPerStore(numberOfStores, dealsList)
+                            activate StoreRepository
+
+            StoreRepository -> StoreRepository: getPropertiesPerStore(id, dealsList)
+            activate StoreRepository
+
+            StoreRepository --> StoreRepository: propertiesPerStore
+            deactivate StoreRepository
+
+                            StoreRepository --> CTRL : listOfPropertiesPerStore
+                            deactivate StoreRepository
+
+                            CTRL -> StoreRepository: getNums(numberOfStores, dealsList)
+                            activate StoreRepository
+
+                            StoreRepository --> CTRL : nums
+                            deactivate StoreRepository
+
+                            CTRL -> StoreRepository: subsetToString(nums)
+                            activate StoreRepository
+
+                            StoreRepository --> CTRL : string
+                            deactivate StoreRepository
+
+                            CTRL -> StoreRepository: divideIntoSubsets(nums)
+                            activate StoreRepository
+
+                            StoreRepository --> CTRL : returns
+                            deactivate StoreRepository
+
+        CTRL --> UI : outputString
+        deactivate CTRL
+
+        UI --> NetworkManager : Display the two subsets, the difference between \nthem and the execution time
+        deactivate UI
+
+@enduml

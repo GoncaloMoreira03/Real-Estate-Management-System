@@ -1,0 +1,100 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":PublishRequestController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRequestRepository\n:AdvertisementRequestRepository" as AdvertisementRequestRepository
+participant ":AdvertisementRequestMapper" as Mapper
+participant "advertisementRequestList\n: List<AdvertisementRequest>" as AdvertisementRequestList
+participant "pendingRequestList\n: List<AdvertisementRequest>" as PendingRequestList
+participant "advertisementRequestListDto\n: List<AdvertisementRequestsDto>" as AdvertisementRequestListDTO
+participant "advertisementRequestDto" as AdvertisementRequestDto
+
+autonumber 3
+-> CTRL : getAdvertisementRequestsList()
+autonumber 3.1
+activate CTRL
+
+group Get Advertisement Requests List
+
+                    CTRL -> RepositorySingleton : getInstance()
+                    activate RepositorySingleton
+
+                    RepositorySingleton --> CTRL: repositories
+                    deactivate RepositorySingleton
+
+                    CTRL -> PLAT : getAdvertisementRequestRepository()
+                    activate PLAT
+
+                    PLAT --> CTRL: advertisementRequestRepository
+                    deactivate PLAT
+
+                    CTRL -> AdvertisementRequestRepository: getAdvertisementRequestList
+                    activate AdvertisementRequestRepository
+                    AdvertisementRequestRepository -> AdvertisementRequestRepository: getPendingRequestsList()
+
+                    activate AdvertisementRequestRepository
+                    AdvertisementRequestRepository --> AdvertisementRequestList** : create()
+                    AdvertisementRequestRepository --> PendingRequestList** : create()
+
+                loop For each object in advertisement request list
+                    alt Advertisement request status is pending
+                    AdvertisementRequestRepository -> AdvertisementRequestList : advertisementRequest = get(i)
+                    activate AdvertisementRequestList
+                    deactivate AdvertisementRequestList
+
+                    AdvertisementRequestRepository -> PendingRequestList: add(advertisementRequest)
+                    activate PendingRequestList
+                    deactivate PendingRequestList
+                    end
+                end
+
+                AdvertisementRequestRepository -->  AdvertisementRequestRepository : pendingRequestList
+                deactivate AdvertisementRequestRepository
+
+                AdvertisementRequestRepository -> AdvertisementRequestRepository : getAdvertisementRequestListDTO()
+                activate AdvertisementRequestRepository
+                            AdvertisementRequestRepository --> Mapper** : create()
+
+                            activate Mapper
+                            AdvertisementRequestRepository ->  Mapper : toDTO(pendingRequestList)
+
+                            Mapper --> AdvertisementRequestListDTO** : create()
+
+                        loop For each object in pending request list
+                            Mapper -> PendingRequestList : pending request = get(i)
+                            activate PendingRequestList
+                            deactivate PendingRequestList
+
+                            Mapper -> Mapper : advertisementRequestDto = toDTO(pendingRequest)
+                            activate Mapper
+
+                            Mapper --> AdvertisementRequestDto**: create()
+                            activate AdvertisementRequestDto
+                            AdvertisementRequestDto --> Mapper : advertisementRequestDto
+                            deactivate AdvertisementRequestDto
+
+                            Mapper -> AdvertisementRequestListDTO: add(advertisementRequestDto)
+                            activate AdvertisementRequestListDTO
+                            deactivate AdvertisementRequestListDTO
+                        end
+                            Mapper --> Mapper : advertisementRequestListDto
+                            deactivate Mapper
+
+                            Mapper --> AdvertisementRequestRepository: advertisementRequestListDto
+                            deactivate Mapper
+                            AdvertisementRequestRepository --> AdvertisementRequestRepository: advertisementRequestListDto
+                            deactivate AdvertisementRequestRepository
+
+                            AdvertisementRequestRepository --> CTRL : advertisementRequestListDto
+                            deactivate AdvertisementRequestRepository
+
+end
+autonumber 4
+    <-- CTRL: advertisementRequestsList
+deactivate CTRL
+
+@enduml

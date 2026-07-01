@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US010
+
+autonumber
+
+actor "User" as User
+participant ":System" as System
+
+activate User
+
+
+    User -> System : Ask to place order for property
+    activate System
+    System --> User : Returns list of properties and asks to choose the property
+    deactivate System
+
+    User -> System : Chooses desired property to make order
+    activate System
+
+    System --> User : Requests data (i.e. order amount)
+    deactivate System
+
+    User -> System: Types in requested data (order value)
+    activate System
+
+    System --> User : validates order value and returns success of the operation
+    deactivate System
+
+@enduml

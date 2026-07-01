@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant "propertyRepository\n:PropertyRepository" as PropertyRepository
+participant "house\n:House" as House
+
+autonumber 49
+         -> PropertyRepository : createHouse(area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+autonumber 49.1
+         activate PropertyRepository
+
+                group Create house
+                                PropertyRepository --> House** : createHouse(area, distanceFromCity, price, photograph, address, numberBedrooms, numberBathrooms, \nnumberParkingSpaces, availableEquipment, existenceBasement, existenceLoft, sunExposure)
+                                activate House
+
+                                House --> PropertyRepository : house
+                                deactivate House
+
+                                PropertyRepository -> PropertyRepository : addHouse (house)
+                                activate PropertyRepository
+
+                                PropertyRepository -> PropertyRepository : validateHouse (house)
+                                activate PropertyRepository
+
+                                PropertyRepository --> PropertyRepository
+                                deactivate PropertyRepository
+
+                                PropertyRepository --> PropertyRepository
+                                deactivate PropertyRepository
+                end
+autonumber 50
+                                <-- PropertyRepository : house
+                                deactivate PropertyRepository
+
+@enduml

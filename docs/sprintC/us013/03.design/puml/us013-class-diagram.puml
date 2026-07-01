@@ -1,0 +1,91 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+'skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+class ApplicationSession
+{
+    + static getInstance()
+    + getCurrentSession()
+}
+
+class UserSession
+{
+    + getUserRole()
+}
+
+class AdvertisementRequestRepository{
+
++getPropertyByStore(Store store)
+}
+
+class Employee{
+    -EmployeeID: int
+    -Password:String
+    -Role:String
+    -Agency:int
+}
+class SortStore {
++SortStore(Store store,Store otherStore)
+}
+
+class SortEmployee {
++SortEmployee(Employee employee, Employee otherEmployee)
+}
+
+class StoreRepository {
++getStore()
++getStoreID()
+}
+
+class EmployeeRepository {
+    +getEmployees()
+}
+
+class Repositories {
+    + getInstance() : Repositories
+    + getEmployeeRepository()
+    + getStoreRepository()
+    +getPropertyByStore()
+}
+
+class ListEmployeeController {
+
++sortEmployees()
++sortStores()
++getPropertyByStore()
+-getStores()
+-getEmployees()
+
+}
+class Person{
+  -name: String
+  -phoneNumber: int
+  -email: String
+  -address: String
+  -PassaportNumber: int
+}
+
+
+class ListEmployeeUI {
+
+}
+ApplicationSession -> ApplicationSession : instance
+ApplicationSession --> "1" UserSession : userSession
+EmployeeRepository->Employee
+Employee--|>Person
+Repositories-->AdvertisementRequestRepository
+ListEmployeeUI..>ListEmployeeController
+ListEmployeeController->Repositories
+ListEmployeeController..>ApplicationSession
+Repositories-->Repositories:instance
+Repositories-->StoreRepository
+Repositories-->EmployeeRepository
+ListEmployeeController ->SortEmployee
+ListEmployeeController-->SortStore
+@enduml

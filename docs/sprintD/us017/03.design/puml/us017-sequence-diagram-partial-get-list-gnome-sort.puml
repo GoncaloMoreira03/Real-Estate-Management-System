@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":AnalyseDealsController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "algorithmRepository\n:AlgorithmRepository" as AlgorithmRepository
+participant "Algorithm" as Algorithm
+
+autonumber 19
+-> CTRL : getListByGnomeSort(sortingOption)
+autonumber 19.1
+activate CTRL
+
+group Get List By Gnome Sort
+                       CTRL -> RepositorySingleton : getInstance()
+                      activate RepositorySingleton
+
+                          RepositorySingleton --> CTRL: repositories
+                      deactivate RepositorySingleton
+
+                      CTRL -> PLAT : getAlgorithmRepository()
+                      activate PLAT
+
+                          PLAT --> CTRL: AlgorithmRepository
+                      deactivate PLAT
+
+                      CTRL -> AlgorithmRepository : getListByGnomeSort(sortingOption)
+                      activate AlgorithmRepository
+
+                AlgorithmRepository --> Algorithm**: create()
+                activate Algorithm
+                AlgorithmRepository -> Algorithm: getListByGnomeSort(dealsList, sortingOption)
+                Algorithm --> AlgorithmRepository: listByGnomeSort
+                deactivate Algorithm
+
+                          AlgorithmRepository --> CTRL : listByGnomeSort
+                      deactivate AlgorithmRepository
+end
+autonumber 20
+    <-- CTRL: listByGnomeSort
+deactivate CTRL
+
+@enduml

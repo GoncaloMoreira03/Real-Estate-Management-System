@@ -1,0 +1,93 @@
+@startuml
+'skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam linetype orto
+
+skinparam classAttributeIconSize 0
+
+'left to right direction
+
+
+
+class AdvertisementRepository {
+    - advertisements: List<Advertisement>
+    + getAdvertisements()
+    + validateAdvertisement(advertisement)
+    + addAdvertisement(advertisement)
+    + createAdvertisement(emailAddress, property, propertyType, requestType, date, commission)
+    + createAdvertisementFromRequest(advertisementRequest, commission, date)
+}
+
+class AdvertisementMapper {
+    + AdvertisementDTO toDTO(Advertisement advertisement)
+}
+
+class AdvertisementDTO {
+    - emailAdress: Client
+    - property : Property
+    - propertyType : String
+    - requestType : String
+    - date : String
+    - commission : Commission
+    - advertisementRequest: AdvertisementRequest
+    + AdvertisementDTO(emailAddress, property, propertyType, requestType, date, commission)
+    + Advertisement(advertisementRequest, commission, date)
+}
+
+class Advertisement {
+    - emailAdress: Client
+    - property : Property
+    - propertyType : String
+    - requestType : String
+    - date : String
+    - commission : Commission
+    - advertisementRequest: AdvertisementRequest
+    + Advertisement(emailAddress, property, propertyType, requestType, date, commission)
+    + Advertisement(advertisementRequest, commission, date)
+}
+
+class LegacySystemRepository {
+    + getImportedInformation(fileName)
+}
+
+class Repositories {
+    - Repositories()
+    + getInstance() : Repositories
+    + getAdvertisementRepository()
+    + getLegacySystemRepository()
+}
+
+class LegacySystemController {
+    + LegacySystemController()
+    + getAdvertisementRepository()
+    + getLegacySystemRepository()
+}
+
+class LegacySystemUI {
+}
+
+Repositories -> Repositories : instance
+
+LegacySystemUI .> LegacySystemController
+LegacySystemUI .> AdvertisementDTO
+
+LegacySystemController .> Repositories : repositories
+
+Repositories -> "1" AdvertisementRepository
+Repositories --> "1" LegacySystemRepository
+
+LegacySystemController ..> LegacySystemRepository : legacySystemRepository
+LegacySystemController ..> AdvertisementRepository : advertisementRepository
+
+LegacySystemController ..> AdvertisementMapper
+LegacySystemController ..> AdvertisementDTO
+
+AdvertisementMapper ..> AdvertisementDTO
+AdvertisementMapper ..> Advertisement
+
+
+
+
+@enduml

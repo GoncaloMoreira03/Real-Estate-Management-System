@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US019
+
+autonumber
+
+actor "Network Manager" as networkManager
+participant ":System" as System
+
+activate networkManager
+
+        networkManager -> System : Ask to divide stores into two subsets
+        activate System
+
+        System --> networkManager : Request data (i.e. number of stores)
+        deactivate System
+
+        networkManager -> System : Type requested data
+        activate System
+
+        System --> networkManager : Display the two subsets, the difference between \nthem and the execution time
+        deactivate System
+
+     deactivate System
+
+@enduml

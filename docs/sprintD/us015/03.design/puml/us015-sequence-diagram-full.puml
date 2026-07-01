@@ -1,0 +1,124 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Full Sequence Diagram (US015)
+
+actor "Agent" as Agent
+participant ":BookingListUI" as UI
+participant ":BookingListController" as CTRL
+participant ":ApplicationSession" as _APP
+participant "appSession\n:ApplicationSession" as APP
+participant ":Repositories" as REP
+participant "repositories\n:Repositories" as RepRep
+participant "ScheduleVisitRepository" as VisitRepository
+participant "VisitRequestDTOList\n:List<VisitRequestDTO>" as VDTOL
+participant "VisitRequestMapper" as VRM
+participant "<interface> :SortingAlgorithm" as interface
+
+
+activate Agent
+
+        Agent -> UI : List all booking requests managed by me for a specific time period
+
+        activate UI
+        UI -> CTRL** : create()
+
+        UI -> CTRL : getVisitsDTO()
+        activate CTRL
+        CTRL -> CTRL : getVisits()
+        activate CTRL
+            CTRL -> REP : getInstance()
+               activate REP
+
+               REP --> CTRL: repositories
+               deactivate REP
+
+               CTRL -> RepRep : getScheduleVisitRepository()
+               activate RepRep
+
+               RepRep --> CTRL: ScheduleVisitRepository
+               deactivate RepRep
+               CTRL -> ScheduleVisitRepository : getVisitsList()
+                      activate ScheduleVisitRepository
+
+                      ScheduleVisitRepository --> CTRL : visitsList
+                      deactivate ScheduleVisitRepository
+        CTRL --> CTRL : visits
+        deactivate CTRL
+
+        CTRL -> VRM : toDTOList(visits)
+        activate VRM
+            VRM -> VDTOL**: creates()
+
+             loop for each visitRequest in visits
+                VRM -> VRM: visitRequestDTO =\n ToDTO(visitRequest))
+                activate VRM
+                    VRM -> VisitRequestDTO**: create(visitRequest)
+                    activate VDTOL
+                        VRM -> VDTOL: add(visitRequestDTO)
+                    deactivate VDTOL
+                deactivate VRM
+            end
+
+
+            VRM --> CTRL: visitsDTO
+        deactivate VRM
+        CTRL --> UI : visitsDTO
+
+        UI -> CTRL : sortVisits(list)
+        CTRL -> interface : sortDTO(list)
+        activate interface
+        interface --> CTRL : sortedList
+        deactivate interface
+        CTRL --> UI : sortedlist
+        deactivate CTRL
+
+
+        UI --> Agent : Asks to insert the start date for the specific time period
+
+        deactivate UI
+
+        Agent -> UI : Inserts begin date
+        activate UI
+        UI -> UI : beginDate()
+
+        UI --> Agent : Asks to insert the end date for the specific time period
+        deactivate UI
+
+        Agent -> UI : Inserts end date
+        activate UI
+        UI -> UI : endDate()
+
+        UI -> CTRL : showFilteredBookingRequests(beginDate, endDate, visitsDTO)
+        activate CTRL
+        CTRL -> CTRL : getCurrentAgent()
+        activate CTRL
+        CTRL -> _APP: getInstance()
+            activate _APP
+                _APP --> CTRL: appSession
+            deactivate _APP
+            CTRL -> APP: getCurrentSession()
+            activate APP
+                APP --> CTRL: currentSession
+            deactivate APP
+        CTRL --> CTRL : currentAgent
+        deactivate CTRL
+
+            loop for each visitRequestDTO in VisitsDTO
+                alt visitRequestDTO belongs to logged in agent, is between the requested dates and its' status is pending
+                    CTRL --> UI : visitRequestDTO
+                    deactivate CTRL
+                    UI --> Agent : visitRequestDTO
+                    deactivate UI
+                end
+            end
+
+
+
+
+
+
+
+@enduml

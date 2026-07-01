@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+
+participant ":ScheduleVisitController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "advertisementRepository\n:AdvertisementRepository" as AdvertisementRepository
+
+autonumber 3
+
+ -> CTRL : getAdvertisementsSortedByTheMostRecentToTheOldest()
+autonumber 3.1
+activate CTRL
+    group Get Advertisements Sorted
+
+          CTRL -> RepositorySingleton : getInstance()
+                              activate RepositorySingleton
+
+                                  RepositorySingleton --> CTRL: repositories
+                              deactivate RepositorySingleton
+
+                              CTRL -> PLAT : getAdvertisementRepository()
+                              activate PLAT
+
+                                  PLAT --> CTRL: AdvertisementRepository
+                              deactivate PLAT
+
+                              CTRL -> AdvertisementRepository : getAdvertisementsSortedByTheMostRecentToTheOldest()
+                              activate AdvertisementRepository
+
+                                  AdvertisementRepository --> CTRL : advertisementsSortedByTheMostRecentToTheOldest
+                              deactivate AdvertisementRepository
+    end
+    autonumber 4
+    <-- CTRL  : advertisementsSortedByTheMostRecentToTheOldest
+deactivate CTRL
+
+
+@enduml

@@ -1,0 +1,94 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+autonumber
+
+'hide footbox
+actor "Network Manager" as NWM
+participant ":ListEmployeeUI" as UI
+participant ":ListEmployeeController" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "storeaddressRepository\n:StoreRepository" as STRREPO
+participant "employeeRepository\n:EmployeeRepository" as EMPLOYEEREPO
+participant "advertisementrequestrepository\n:AdvertisementRequestRepository" as ADREPO
+participant "sortEmployees" as SORTEMPLOYEE
+participant "sortStore" as SORTSTORE
+
+activate NWM
+
+        NWM -> UI : Asks to show a list of the employees by order
+
+        activate UI
+
+            UI -> CTRL :getEmployeesByStore()
+            activate CTRL
+
+      CTRL -> CTRL : getStores()
+      activate CTRL
+
+      CTRL -> RepositorySingleton : getInstance()
+      activate RepositorySingleton
+
+      RepositorySingleton --> CTRL: repositories
+      deactivate RepositorySingleton
+
+      CTRL -> PLAT : getStoreRepository()
+      activate PLAT
+
+      PLAT --> CTRL: storeRepository
+      deactivate PLAT
+
+      CTRL -> STRREPO : getStores()
+      activate STRREPO
+
+      STRREPO --> CTRL : storeList
+      deactivate STRREPO
+
+      CTRL --> CTRL : storeList
+      deactivate CTRL
+
+      CTRL->ADREPO : getPropertiesByStore()
+      activate ADREPO
+
+      ADREPO-->CTRL:numberPropertiesByStore
+      deactivate ADREPO
+
+      CTRL -> SORTEMPLOYEE : sortEmployees(numberPropertiesByStore)
+     activate SORTEMPLOYEE
+
+      SORTEMPLOYEE -> SORTSTORE : sort(numberPropertiesByStore)
+      activate SORTSTORE
+
+      SORTSTORE --> SORTEMPLOYEE : sortedStoreList
+      deactivate SORTSTORE
+
+      SORTEMPLOYEE --> CTRL : sortedStoreList
+      deactivate SORTEMPLOYEE
+
+      CTRL -> PLAT : getEmployeeRepository()
+      activate PLAT
+
+      PLAT --> CTRL : employeeRepository
+      deactivate PLAT
+
+      CTRL -> EMPLOYEEREPO : getEmployeesByStore(sortedStoreList)
+      activate EMPLOYEEREPO
+
+      EMPLOYEEREPO --> CTRL : employeeList
+      deactivate EMPLOYEEREPO
+
+      CTRL --> UI : employeeList
+      deactivate CTRL
+
+      UI --> NWM : employeeList
+      deactivate UI
+
+activate NWM
+
+
+deactivate NWM
+
+@enduml

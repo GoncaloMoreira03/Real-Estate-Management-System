@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+participant ":LegacySystemController" as CTRL
+participant "CTRL\n:CTRL" as CTRL
+participant ":Repositories" as RepositorySingleton
+participant "repositories\n:Repositories" as PLAT
+participant "clientRepository\n:ClientRepository" as ClientRepository
+participant "client\n:Client" as Client
+
+autonumber 5
+         -> CTRL : createDealFromCSV(clientPassportNum, clientTIN, clientName, clientPhone, clientEmail, propertyType, property, requestedPrice,\n businessType, commission, saleRentPrice, dateAnnounceRequest, dateOfSale, storeID, storeName, storeLocation, storePhoneNumber,\n storeEmailAddress, passportCardNumber, taxNumber, name, phoneNumber, emailAddress)
+autonumber 5.1
+         activate CTRL
+                group Create client
+                                CTRL -> RepositorySingleton : getInstance()
+                                        activate RepositorySingleton
+
+                                        RepositorySingleton --> CTRL : repositories
+                                        deactivate RepositorySingleton
+
+                                        CTRL -> PLAT : getClientRepository()
+                                        activate PLAT
+
+                                        PLAT --> CTRL : ClientRepository
+                                        deactivate PLAT
+
+                                        CTRL -> ClientRepository : createClient(name, passportNumber, taxNumber, email, phone)
+                                        activate ClientRepository
+
+                                        ClientRepository --> Client** : createClient(name, passportNumber, taxNumber, email, phone)
+                                        activate Client
+
+                                        Client --> ClientRepository : client
+                                        deactivate Client
+
+                                        ClientRepository --> CTRL : client
+                                        deactivate ClientRepository
+end
+autonumber 14
+
+                                deactivate CTRL
+
+@enduml
